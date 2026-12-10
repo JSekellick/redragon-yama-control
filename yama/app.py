@@ -11,7 +11,7 @@ from . import device, layout
 from . import macros as mc
 from .lighting import LightingTab
 from .theme import APP_DIR, BG, FG, PANEL
-from .i18n import tr
+from .i18n import tr, set_language, get_language, SUPPORTED_LANGUAGES
 
 FACTORY = "De Fabrica"
 # With a 0 delay, the keyboard skips the event (e.g., Shift doesn't get applied).
@@ -39,13 +39,45 @@ class App(tk.Tk):
 
         top = ttk.Frame(self, padding=(10, 8))
         top.pack(fill="x")
-        ttk.Label(top, text=tr("app.profile")).pack(side="left")
+        self.profile_label = ttk.Label(top, text=tr("app.profile"))
+        self.profile_label.pack(side="left")
         for p in range(device.PROFILES):
             ttk.Radiobutton(top, text=f"P{p + 1}", value=p, variable=self.profile,
                             command=self._profile_changed).pack(side="left", padx=4)
-        ttk.Button(top, text=tr("app.read_keyboard"), command=self.load_all).pack(side="right")
+        
+        self.read_button = ttk.Button(
+            top,
+            text=tr("app.read_keyboard"),
+            command=self.load_all
+        )
+        self.read_button.pack(side="right")
 
-        nb = ttk.Notebook(self)
+        self.language_var = tk.StringVar(
+            value=SUPPORTED_LANGUAGES[get_language()]
+        )
+
+        self.language_combo = ttk.Combobox(
+            top,
+            textvariable=self.language_var,
+            values=list(SUPPORTED_LANGUAGES.values()),
+            state="readonly",
+            width=12
+        )
+        self.language_combo.pack(side="right", padx=(4, 12))
+        self.language_combo.bind(
+            "<<ComboboxSelected>>",
+            self._language_changed
+        )
+
+        self.language_label = ttk.Label(
+            top,
+            text=tr("app.language")
+        )
+        self.language_label.pack(side="right")
+
+
+        self.nb = ttk.Notebook(self)
+        nb = self.nb
         nb.pack(fill="both", expand=True, padx=10, pady=(0, 10))
         self.lighting_tab = LightingTab(nb, self)
         nb.add(self.lighting_tab, text=tr("tab.lighting"))
@@ -58,6 +90,37 @@ class App(tk.Tk):
         self.after(100, self._startup)
 
     # --- utilidades ---------------------------------------------------------
+
+    def _language_changed(self, event=None):
+        """Update the interface when the language changes."""
+        selected = self.language_var.get()
+
+        for code, name in SUPPORTED_LANGUAGES.items():
+            if name == selected:
+                set_language(code)
+                break
+
+        self._refresh_language()
+
+    def _refresh_language(self):
+        """Refresh translated interface elements."""
+        self.title(tr("app.title"))
+
+        self.profile_label.configure(
+            text=tr("app.profile")
+        )
+
+        self.read_button.configure(
+            text=tr("app.read_keyboard")
+        )
+
+        self.language_label.configure(
+            text=tr("app.language")
+        )
+
+        self.nb.tab(0, text=tr("tab.lighting"))
+        self.nb.tab(1, text=tr("tab.macros"))
+        self.nb.tab(2, text=tr("tab.backup"))
 
     def _style(self):
         style = ttk.Style(self)

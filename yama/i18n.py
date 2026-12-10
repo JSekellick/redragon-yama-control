@@ -24,6 +24,7 @@ TRANSLATIONS = {
         "settings.language": "Application language",
         "settings.layout": "Keyboard layout",
         "settings.portable": "Portable mode",
+        "app.language": "Language:",
     },
     "es": {
         "app.title": "Redragon Yama — control",
@@ -36,6 +37,7 @@ TRANSLATIONS = {
         "settings.language": "Idioma de la aplicación",
         "settings.layout": "Distribución del teclado",
         "settings.portable": "Modo portátil",
+        "app.language": "Idioma:",
     },
 }
 
