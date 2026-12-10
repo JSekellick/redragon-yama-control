@@ -1,7 +1,7 @@
 # YamaControl v1.0.0
 
 <p align="center">
-  <img src="assets/logo.png" alt="YamaControl Logo" width="400">
+  <img src="assets/logo.png" alt="YamaControl Logo" width="200">
 </p>
 **English** | [Español](README.es.md)
 
@@ -31,7 +31,10 @@ The original application displays a Latin American Spanish ISO keyboard, includi
 
 ![Original lighting tab in Spanish](https://raw.githubusercontent.com/JSekellick/redragon-yama-control/main/docs/iluminacion.png)
 
-*Screenshots show the original Spanish interface; current interface differs; updated screenshots are planned.*
+English US layout
+<p align="center">
+  <img src="assets/Keyboard_EN-US.png" alt="US ANSI Keyboard Layout" width="900">
+</p>
 
 ## What it fixes
 
