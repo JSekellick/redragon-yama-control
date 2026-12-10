@@ -70,3 +70,67 @@
 - [ ] GitHub release
 - [ ] Portable ZIP distribution
 - [ ] Pull request to original developer
+
+## Phase 7: Next-Generation User Interface (Post-Release)
+
+- [ ] Evaluate modern graphical interface frameworks
+- [ ] Establish application design system
+- [ ] Create custom application branding and icons
+- [ ] Modern navigation sidebar
+- [ ] Light and dark themes
+- [ ] Custom accent colors
+- [ ] Realistic interactive keyboard visualization
+- [ ] RGB glow effects and improved animated previews
+- [ ] Visual G1–G12 macro assignment interface
+- [ ] Drag-and-drop macro editor
+- [ ] Visual macro timeline
+- [ ] Lighting preset gallery
+- [ ] Device connection dashboard
+- [ ] Responsive and resizable interface
+- [ ] Accessibility improvements
+- [ ] Preserve bilingual and multi-layout support
+- [ ] Release next-generation YamaControl
+
+## Phase 8: Cross-Platform Support
+
+- [ ] Abstract operating system-specific functionality
+- [ ] Implement Linux keyboard event mapping
+- [ ] Implement Linux text-to-macro conversion
+- [ ] Create USB udev permission rules
+- [ ] Implement platform-specific storage directories
+- [ ] Support X11 and Wayland
+- [ ] Test on Ubuntu
+- [ ] Test on Fedora
+- [ ] Test on Debian
+- [ ] Create portable Linux distribution
+- [ ] Evaluate AppImage packaging
+- [ ] Establish cross-platform automated testing
+- [ ] Investigate macOS compatibility
+
+## Phase 9: Advanced Keyboard Customization
+
+- [ ] Complete physical keyboard visualization
+- [ ] Black and white keyboard appearance options
+- [ ] Interactive G1–G12 macro buttons
+- [ ] Map all physical keyboard key indices
+- [ ] Full keyboard key remapping
+- [ ] Assign macros to standard keys
+- [ ] Investigate multimedia key customization
+- [ ] Investigate shortcut button customization
+- [ ] Investigate volume roller customization
+- [ ] Restore individual keys to factory defaults
+- [ ] Restore entire keymap to factory defaults
+- [ ] Prevent accidental removal of essential key assignments
+
+- [ ] Assign saved macros to any supported physical key
+- [ ] Remap individual keyboard keys
+- [ ] Disable individual keys
+- [ ] Assign multimedia functions
+- [ ] Visual key assignment editor
+- [ ] Highlight customized keys
+- [ ] Display assigned macro names
+- [ ] Per-profile key assignments
+- [ ] Import and export keymaps
+- [ ] Individual key restoration
+- [ ] Essential key protection
+- [ ] Achieve official software feature parity
