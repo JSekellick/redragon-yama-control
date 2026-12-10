@@ -1,4 +1,4 @@
-"""Ventana principal: iluminación, macros en G1–G12 y respaldos."""
+"""Main window: lighting, macros on G1–G12, and backups."""
 from __future__ import annotations
 
 import json
@@ -11,16 +11,17 @@ from . import device, layout
 from . import macros as mc
 from .lighting import LightingTab
 from .theme import APP_DIR, BG, FG, PANEL
+from .i18n import tr
 
-FACTORY = "De fábrica"
-# Con espera 0 el teclado se salta el evento (p. ej. Shift no alcanza a aplicarse).
+FACTORY = "De Fabrica"
+# With a 0 delay, the keyboard skips the event (e.g., Shift doesn't get applied).
 MIN_DELAY_MS = 10
 
 
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
-        self.title("Redragon Yama — control")
+        self.title(tr("app.title"))
         self.configure(bg=BG)
         self.resizable(False, False)
         self._style()
@@ -38,18 +39,18 @@ class App(tk.Tk):
 
         top = ttk.Frame(self, padding=(10, 8))
         top.pack(fill="x")
-        ttk.Label(top, text="Perfil:").pack(side="left")
+        ttk.Label(top, text=tr("app.profile")).pack(side="left")
         for p in range(device.PROFILES):
             ttk.Radiobutton(top, text=f"P{p + 1}", value=p, variable=self.profile,
                             command=self._profile_changed).pack(side="left", padx=4)
-        ttk.Button(top, text="Leer del teclado", command=self.load_all).pack(side="right")
+        ttk.Button(top, text=tr("app.read_keyboard"), command=self.load_all).pack(side="right")
 
         nb = ttk.Notebook(self)
         nb.pack(fill="both", expand=True, padx=10, pady=(0, 10))
         self.lighting_tab = LightingTab(nb, self)
-        nb.add(self.lighting_tab, text="  Iluminación  ")
-        nb.add(self._build_macros(nb), text="  Macros G1–G12  ")
-        nb.add(self._build_backup(nb), text="  Respaldo  ")
+        nb.add(self.lighting_tab, text=tr("tab.lighting"))
+        nb.add(self._build_macros(nb), text=tr("tab.macros"))
+        nb.add(self._build_backup(nb), text=tr("tab.backup"))
 
         self.status = tk.StringVar(value="")
         ttk.Label(self, textvariable=self.status, padding=(10, 0, 10, 8)).pack(fill="x")
