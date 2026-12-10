@@ -10,3 +10,7 @@ build/
 *.spec
 .pytest_cache/
 .env
+
+# Generated release files
+release/
+*.spec
