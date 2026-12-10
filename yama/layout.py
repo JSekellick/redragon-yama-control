@@ -93,7 +93,7 @@ def g_macro_entry(macro_index: int) -> bytes:
     return bytes((0x05, 0x01, macro_index))
 
 
-# Physical macro key label preference. RGB geometry remains ISO until verified.
+# Physical keyboard layout preference. ANSI LED assignments are partially hardware-verified.
 SUPPORTED_LAYOUTS = {
     "latam_iso": "Español (Latinoamérica) — ISO",
     "us_ansi": "English (US) — ANSI",
@@ -106,6 +106,38 @@ def set_layout(value: str) -> None:
     if value not in SUPPORTED_LAYOUTS:
         raise ValueError(f"Unknown keyboard layout: {value}")
     _active_layout = value
+    KEYS[:] = ANSI_KEYS if value == "us_ansi" else ISO_KEYS
+    ALL_LEDS[:] = sorted({led for *_, leds in KEYS for led in leds})
+    for name, leds in ISO_GROUPS.items():
+        GROUPS[name][:] = [led for led in leds if led in ALL_LEDS
+                           and not (value == "us_ansi" and name == "Letras" and led == 73)]
 
 def get_layout() -> str:
     return _active_layout
+
+
+# Preserve upstream ISO geometry and mappings unchanged.
+ISO_KEYS = list(KEYS)
+ISO_GROUPS = {name: list(leds) for name, leds in GROUPS.items()}
+
+# ANSI geometry: 22 positions tested on hardware; other positions inferred.
+_ANSI_LABELS = {
+    21: "`\n~", 23: '2\n@', 27: "6\n^", 28: "7\n&",
+    29: "8\n*", 30: "9\n(", 31: "0\n)", 32: "-\n_", 33: "=\n+",
+    53: "[\n{", 54: "]\n}", 73: ";\n:", 74: "'\n\"",
+    93: ",\n<", 94: ".\n>", 95: "/\n?",
+    14: "Print\nScreen", 15: "Scroll\nLock", 16: "Pause", 34: "Backspace",
+    36: "Home", 37: "PgUp", 38: "Num\nLock", 56: "Delete", 57: "End",
+    58: "PgDn", 63: "Caps Lock", 104: "Enter", 109: "Alt", 111: "Menu",
+}
+ANSI_KEYS = []
+for label, x, y, w, h, leds in ISO_KEYS:
+    led = leds[0]
+    if led == 55:
+        ANSI_KEYS.append(("\\\n|", 13.5, 2.25, 1.5, 1, [55]))
+    elif led == 75:
+        ANSI_KEYS.append(("Enter", 12.75, 3.25, 2.25, 1, [76]))
+    elif led == 84:
+        ANSI_KEYS.append(("Shift", 0, 4.25, 2.25, 1, [84]))
+    elif led != 85:
+        ANSI_KEYS.append((_ANSI_LABELS.get(led, label), x, y, w, h, list(leds)))

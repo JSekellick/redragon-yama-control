@@ -65,41 +65,27 @@ class App(tk.Tk):
         )
         self.read_button.pack(side="right")
 
-        self.language_var = tk.StringVar(
-            value=SUPPORTED_LANGUAGES[get_language()]
-        )
-
+        preferences = ttk.Frame(top)
+        preferences.pack(side="right", padx=(0, 12))
+        self.language_var = tk.StringVar(value=SUPPORTED_LANGUAGES[get_language()])
+        self.language_label = ttk.Label(preferences, text=tr("app.language"))
+        self.language_label.grid(row=0, column=0, sticky="e", padx=(0, 8), pady=(0, 4))
         self.language_combo = ttk.Combobox(
-            top,
-            textvariable=self.language_var,
-            values=list(SUPPORTED_LANGUAGES.values()),
-            state="readonly",
-            width=12
+            preferences, textvariable=self.language_var,
+            values=list(SUPPORTED_LANGUAGES.values()), state="readonly", width=32
         )
-        self.language_combo.pack(side="right", padx=(4, 12))
-        self.language_combo.bind(
-            "<<ComboboxSelected>>",
-            self._language_changed
+        self.language_combo.grid(row=0, column=1, sticky="ew", pady=(0, 4))
+        self.language_combo.bind("<<ComboboxSelected>>", self._language_changed)
+        self._localized(ttk.Label(preferences), "settings.macro_layout").grid(
+            row=1, column=0, sticky="e", padx=(0, 8)
         )
-
-        self.language_label = ttk.Label(
-            top,
-            text=tr("app.language")
-        )
-        self.language_label.pack(side="right")
-
-
-        layout_row = ttk.Frame(self, padding=(10, 0, 10, 6))
-        layout_row.pack(fill="x")
-        self._localized(ttk.Label(layout_row), "settings.macro_layout").pack(side="left")
         self.layout_combo = ttk.Combobox(
-            layout_row, state="readonly", width=32,
+            preferences, state="readonly", width=32,
             values=list(layout.SUPPORTED_LAYOUTS.values())
         )
         self.layout_combo.set(layout.SUPPORTED_LAYOUTS[layout.get_layout()])
-        self.layout_combo.pack(side="left", padx=8)
+        self.layout_combo.grid(row=1, column=1, sticky="ew")
         self.layout_combo.bind("<<ComboboxSelected>>", self._layout_changed)
-        self._localized(ttk.Label(layout_row), "settings.layout_preview_pending").pack(side="left")
 
         self.nb = ttk.Notebook(self)
         nb = self.nb
@@ -145,6 +131,7 @@ class App(tk.Tk):
         except OSError:
             messagebox.showwarning(tr("dialog.settings"), tr("settings.layout_save_error"))
         self._refresh_event_labels()
+        self.lighting_tab.refresh_layout()
 
     def _localized(self, widget, key: str):
         """Register a widget for automatic language updates."""

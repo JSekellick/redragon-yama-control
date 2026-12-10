@@ -31,6 +31,19 @@ class KeyboardView(tk.Canvas):
                          height=layout.HEIGHT_UNITS * UNIT + 2 * PAD, bg=BG, highlightthickness=0)
         self.tab = tab
         self.items = []  # (rect, text, leds, bbox)
+        self._drag_start = None
+        self._band = None
+        self.rebuild()
+        self.bind("<ButtonPress-1>", self._press)
+        self.bind("<B1-Motion>", self._motion)
+        self.bind("<ButtonRelease-1>", self._release)
+        self.bind("<Button-3>", self._eyedrop)
+
+    def rebuild(self):
+        self.delete("all")
+        self.items.clear()
+        self._drag_start = None
+        self._band = None
         for label, x, y, w, h, leds in layout.KEYS:
             x0, y0 = PAD + x * UNIT, PAD + y * UNIT
             bbox = (x0 + 2, y0 + 2, x0 + w * UNIT - 2, y0 + h * UNIT - 2)
@@ -38,12 +51,6 @@ class KeyboardView(tk.Canvas):
             text = self.create_text(x0 + w * UNIT / 2, y0 + h * UNIT / 2, text=label,
                                     font=("Segoe UI", 8), justify="center")
             self.items.append((rect, text, leds, bbox))
-        self._drag_start = None
-        self._band = None
-        self.bind("<ButtonPress-1>", self._press)
-        self.bind("<B1-Motion>", self._motion)
-        self.bind("<ButtonRelease-1>", self._release)
-        self.bind("<Button-3>", self._eyedrop)
 
     def _key_at(self, x, y):
         for _, _, leds, (x0, y0, x1, y1) in self.items:
@@ -292,6 +299,13 @@ class LightingTab(ttk.Frame):
         self._refresh_hint()
         self._redraw()
 
+    def refresh_layout(self):
+        """Rebuild canvas and animation geometry without reloading the profile."""
+        self.kb_view.rebuild()
+        self.preview = Preview()
+        self._refresh_hint()
+        self._redraw()
+
     def refresh_language(self):
         """Refresh dynamic lighting text without changing selected settings."""
         # Read indices before changing displayed strings, preserving unsaved settings.
@@ -310,6 +324,8 @@ class LightingTab(ttk.Frame):
         if unused and eff.code != CUSTOM:
             text = (text + " " if text else "") + tr(
                 "lighting.unused", controls=", ".join(unused))
+        if layout.get_layout() == "us_ansi":
+            text = (text + " " if text else "") + tr("lighting.ansi_mapping_note")
         self.hint.configure(text=text)
 
     # --- pintura -----------------------------------------------------------------
