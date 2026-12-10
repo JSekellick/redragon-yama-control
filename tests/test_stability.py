@@ -24,11 +24,11 @@ class SelectionTests(unittest.TestCase):
 
     def test_read_failure_does_not_unpack(self):
         for result in (None, True):
-            obj = SimpleNamespace(with_keyboard=Mock(return_value=result))
+            obj = SimpleNamespace(recording=False, with_keyboard=Mock(return_value=result))
             App.load_all(obj)
 
     def test_text_creation_without_selection(self):
-        obj = SimpleNamespace(_current_macro=Mock(return_value=(None, None)), _new_macro=Mock())
+        obj = SimpleNamespace(recording=False, _current_macro=Mock(return_value=(None, None)), _new_macro=Mock())
         with patch('yama.app.simpledialog.askstring') as dialog:
             App._from_text(obj)
             dialog.assert_not_called()

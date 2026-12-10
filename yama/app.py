@@ -49,6 +49,7 @@ class App(tk.Tk):
         self.macros: list[mc.Macro] = []
         self.assign: list[dict[int, int | None]] = [{n: None for n in range(1, 13)} for _ in range(device.PROFILES)]
         self.recording = False
+        self._record_macro: mc.Macro | None = None
         self._insert_at = 0
         self.macro_limit = device.MACRO_AREA_LIMIT
         self._pressed = set()
@@ -278,19 +279,20 @@ class App(tk.Tk):
         self.load_all()
 
     def load_all(self):
+        if self.recording:
+            self._stop_recording()
         def read(kb):
             active = kb.read_active_profile()
             lighting = [kb.read_lighting(p) for p in range(device.PROFILES)]
             colors = [kb.read_colors(p) for p in range(device.PROFILES)]
             keymaps = [kb.read_keymap(p) for p in range(device.PROFILES)]
             blob = kb.read_macros_blob()
-            return active, lighting, colors, keymaps, blob, kb.read_macro_limit()
+            return active, lighting, colors, keymaps, mc.decode_blob(blob), kb.read_macro_limit()
 
         res = self.with_keyboard(read)
         if not isinstance(res, tuple):
             return
-        active, self.lighting, self.colors, keymaps, blob, self.macro_limit = res
-        self.macros = mc.decode_blob(blob)
+        active, self.lighting, self.colors, keymaps, self.macros, self.macro_limit = res
         for p, km in enumerate(keymaps):
             for n, idx in layout.G_KEY_INDEX.items():
                 entry = km[idx * 3:idx * 3 + 3]
@@ -497,6 +499,8 @@ class App(tk.Tk):
             )
 
     def _new_macro(self):
+        if self.recording:
+            self._stop_recording()
         names = {m.name for m in self.macros}
         n = 1
         while f"Macro {n}" in names:
@@ -505,6 +509,8 @@ class App(tk.Tk):
         self._refresh_macro_list(select=len(self.macros) - 1)
 
     def _delete_macro(self):
+        if self.recording:
+            self._stop_recording()
         i, m = self._current_macro()
         if i is None or m is None or not messagebox.askyesno(
             tr("dialog.delete_macro"),
@@ -572,6 +578,8 @@ class App(tk.Tk):
             self._edit_key()
 
     def _edit_delay(self):
+        if self.recording:
+            self._stop_recording()
         _, m = self._current_macro()
         rows = self._selected_rows()
 
@@ -601,6 +609,8 @@ class App(tk.Tk):
             self._select_rows(rows)
 
     def _edit_key(self):
+        if self.recording:
+            self._stop_recording()
         _, m = self._current_macro()
         rows = self._selected_rows()
         if m is None or len(rows) != 1:
@@ -651,6 +661,8 @@ class App(tk.Tk):
         return result[0] if result else None
 
     def _delete_event(self):
+        if self.recording:
+            self._stop_recording()
         _, m = self._current_macro()
         rows = set(self._selected_rows())
         if m is None or not rows:
@@ -666,12 +678,16 @@ class App(tk.Tk):
             self._select_rows([min(min(rows), len(m.events) - 1)])
 
     def _clear_events(self):
+        if self.recording:
+            self._stop_recording()
         _, m = self._current_macro()
         if m is not None:
             m.events.clear()
             self._show_macro()
 
     def _from_text(self):
+        if self.recording:
+            self._stop_recording()
         _, m = self._current_macro()
         if m is None:
             self._new_macro()
@@ -699,7 +715,27 @@ class App(tk.Tk):
                 )
             )
 
+    def _stop_recording(self):
+        if not self.recording:
+            return
+        self.recording = False
+        m = self._record_macro
+        self._record_macro = None
+        if m is not None:
+            for is_mod, code in sorted(self._pressed):
+                m.events.insert(self._insert_at, mc.Event(is_mod, code, False, 20))
+                self._insert_at += 1
+        self._pressed.clear()
+        self._last_event_time = None
+        self.rec_button.configure(text=tr("macro.record"))
+        self.rec_hint.configure(text="")
+        self._show_macro()
+
     def _toggle_record(self):
+        if self.recording:
+            self._stop_recording()
+            self.focus_set()
+            return
         _, m = self._current_macro()
         if not self.recording and m is None:
             self._new_macro()
@@ -710,6 +746,7 @@ class App(tk.Tk):
         self._pressed.clear()
         self._last_event_time = None
         if self.recording and m is not None:
+            self._record_macro = m
             self._insert_at = self._insert_position(m)
             where = (
                 tr("macro.record_end")
@@ -740,6 +777,9 @@ class App(tk.Tk):
         if not self.recording:
             return "break"
         _, m = self._current_macro()
+        if m is not self._record_macro:
+            self._stop_recording()
+            return "break"
         mapped = mc.tk_key_to_event(event.keysym, event.keycode)
         if m is None or mapped is None:
             return "break"

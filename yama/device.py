@@ -109,7 +109,11 @@ class Yama:
         return self
 
     def __exit__(self, *exc):
-        self.close()
+        if exc and exc[0] is not None:
+            with contextlib.suppress(OSError, ProtocolError):
+                self.close()
+        else:
+            self.close()
 
     # --- transporte -------------------------------------------------------
 
@@ -127,7 +131,12 @@ class Yama:
         self._xfer(CMD_BEGIN)
         try:
             yield self
-        finally:
+        except BaseException:
+            # Attempt to end the session without masking the original failure.
+            with contextlib.suppress(OSError, ProtocolError):
+                self._xfer(CMD_END)
+            raise
+        else:
             self._xfer(CMD_END)
 
     def _read(self, cmd: int, total: int, base: int = 0) -> bytes:

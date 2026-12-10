@@ -14,6 +14,7 @@ _language = DEFAULT_LANGUAGE
 
 TRANSLATIONS = {
     "en": {
+        "lighting.invalid_designs": "Lighting design file is invalid or unreadable. The original file has not been changed.",
         "device.invalid_macros": "Invalid or incomplete macro data.",
         "device.short_response": "Incomplete keyboard response to command 0x{cmd:02X}.",
         "app.title": "Redragon Yama — Control",
@@ -232,6 +233,7 @@ TRANSLATIONS = {
         "lighting.ansi_mapping_note": "ANSI mapping: reference keys tested; remaining positions inferred.",
     },
     "es": {
+        "lighting.invalid_designs": "El archivo de diseños no es válido o no se puede leer. El archivo original no se ha modificado.",
         "device.invalid_macros": "Datos de macros inválidos o incompletos.",
         "device.short_response": "Respuesta incompleta del teclado al comando 0x{cmd:02X}.",
         "app.title": "Redragon Yama — control",

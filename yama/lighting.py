@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 import time
 import tkinter as tk
 from tkinter import colorchooser, messagebox, simpledialog, ttk
@@ -21,6 +23,51 @@ FRAME_MS = 40
 PRESETS = [(255, 0, 0), (0, 255, 0), (0, 0, 255), (255, 255, 255), (255, 200, 0),
            (0, 255, 255), (255, 0, 255), (255, 80, 0)]
 DESIGNS_FILE = APP_DIR / "disenos.json"
+
+
+def validate_designs(data):
+    """Validate the existing design format without modifying it."""
+    def rgb(value):
+        return (isinstance(value, (list, tuple)) and len(value) == 3
+                and all(type(v) is int and 0 <= v <= 255 for v in value))
+
+    if not isinstance(data, dict):
+        raise ValueError(tr("lighting.invalid_designs"))
+    for name, design in data.items():
+        if not isinstance(name, str) or not isinstance(design, dict):
+            raise ValueError(tr("lighting.invalid_designs"))
+        colors, effect = design.get("colors"), design.get("effect")
+        if (not isinstance(colors, list) or len(colors) != device.LED_COUNT
+                or not all(rgb(c) for c in colors) or not isinstance(effect, dict)):
+            raise ValueError(tr("lighting.invalid_designs"))
+        limits = {"mode": 255, "brightness": 4, "speed": 5,
+                  "direction": 255, "random": 1}
+        if (any(type(effect.get(k)) is not int or not 0 <= effect[k] <= limit
+                for k, limit in limits.items()) or not rgb(effect.get("color"))):
+            raise ValueError(tr("lighting.invalid_designs"))
+    return data
+
+
+def read_designs(path):
+    try:
+        return validate_designs(json.loads(path.read_text(encoding="utf-8")))
+    except FileNotFoundError:
+        return {}
+
+
+def write_designs(path, data):
+    validate_designs(data)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent,
+                                         delete=False) as stream:
+            temporary = stream.name
+            json.dump(data, stream, indent=1, ensure_ascii=False)
+        os.replace(temporary, path)
+    finally:
+        if temporary is not None and os.path.exists(temporary):
+            os.unlink(temporary)
 
 
 class KeyboardView(tk.Canvas):
@@ -428,14 +475,24 @@ class LightingTab(ttk.Frame):
 
     # --- diseños y perfiles ------------------------------------------------------
 
-    def _designs(self) -> dict:
+    def _designs(self) -> dict | None:
         try:
-            return json.loads(DESIGNS_FILE.read_text(encoding="utf-8"))
+            return read_designs(DESIGNS_FILE)
         except (OSError, ValueError):
-            return {}
+            messagebox.showerror(tr("dialog.error"), tr("lighting.invalid_designs"))
+            return None
+
+    def _store_designs(self, designs):
+        try:
+            write_designs(DESIGNS_FILE, designs)
+            return True
+        except (OSError, ValueError) as exc:
+            messagebox.showerror(tr("dialog.error"), str(exc))
+            return False
 
     def _refresh_designs(self, select=None):
-        names = sorted(self._designs())
+        designs = self._designs()
+        names = sorted(designs) if designs is not None else []
         self.design_box.configure(values=names)
         self.design_box.set(select or (names[0] if names else ""))
 
@@ -445,18 +502,22 @@ class LightingTab(ttk.Frame):
         if not name:
             return
         designs = self._designs()
+        if designs is None:
+            return
         if name in designs and not messagebox.askyesno(tr("lighting.save_design"), tr("lighting.replace_design", name=name)):
             return
         params = self.params()
         designs[name] = {"effect": {**params, "color": list(params["color"])},
                          "colors": [list(c) for c in self.current_colors()]}
-        APP_DIR.mkdir(parents=True, exist_ok=True)
-        DESIGNS_FILE.write_text(json.dumps(designs, indent=1, ensure_ascii=False), encoding="utf-8")
-        self._refresh_designs(select=name)
-        self.app.status.set(tr("lighting.design_saved", name=name))
+        if self._store_designs(designs):
+            self._refresh_designs(select=name)
+            self.app.status.set(tr("lighting.design_saved", name=name))
 
     def _load_design(self):
-        design = self._designs().get(self.design_box.get())
+        designs = self._designs()
+        if designs is None:
+            return
+        design = designs.get(self.design_box.get())
         if not design:
             return
         self.begin_edit()
@@ -470,10 +531,10 @@ class LightingTab(ttk.Frame):
     def _delete_design(self):
         name = self.design_box.get()
         designs = self._designs()
-        if name in designs and messagebox.askyesno(tr("lighting.delete_design"), tr("lighting.delete_confirm", name=name)):
+        if designs is not None and name in designs and messagebox.askyesno(tr("lighting.delete_design"), tr("lighting.delete_confirm", name=name)):
             del designs[name]
-            DESIGNS_FILE.write_text(json.dumps(designs, indent=1, ensure_ascii=False), encoding="utf-8")
-            self._refresh_designs()
+            if self._store_designs(designs):
+                self._refresh_designs()
 
     def _copy_profile(self):
         target = self.copy_box.get()
