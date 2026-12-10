@@ -12,6 +12,7 @@ from . import macros as mc
 from .lighting import LightingTab
 from .theme import APP_DIR, BG, FG, PANEL
 from .i18n import tr, set_language, get_language, SUPPORTED_LANGUAGES
+from .settings import get_setting, set_setting
 
 FACTORY = "De Fabrica"
 # With a 0 delay, the keyboard skips the event (e.g., Shift doesn't get applied).
@@ -21,6 +22,14 @@ MIN_DELAY_MS = 10
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
+
+        saved_language = get_setting("language", "en")
+
+        if saved_language not in SUPPORTED_LANGUAGES:
+            saved_language = "en"
+
+        set_language(saved_language)
+
         self.title(tr("app.title"))
         self.configure(bg=BG)
         self.resizable(False, False)
@@ -98,6 +107,13 @@ class App(tk.Tk):
         for code, name in SUPPORTED_LANGUAGES.items():
             if name == selected:
                 set_language(code)
+                try:
+                    set_setting("language", code)
+                except OSError:
+                    messagebox.showwarning(
+                        "Settings",
+                        "Unable to save language preference."
+                    )
                 break
 
         self._refresh_language()
