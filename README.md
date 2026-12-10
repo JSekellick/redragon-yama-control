@@ -1,7 +1,8 @@
 # YamaControl v1.0.0
 
-![YamaControl]([https://github.com/JSekellick/redragon-yama-control/blob/feature/internationalization/assets/logo.png)
-
+<p align="center">
+  <img src="assets/logo.png" alt="YamaControl Logo" width="400">
+</p>
 **English** | [Español](README.es.md)
 
 A free, open-source Windows utility for configuring RGB lighting and macros on the **Redragon K550RGB-1 (Yama)** keyboard without relying on the official Redragon software.
