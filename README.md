@@ -1,6 +1,6 @@
 # YamaControl v1.0.0
 
-![YamaControl](https://raw.githubusercontent.com/JSekellick/redragon-yama-control/main/assets/logo.png)
+![YamaControl]([https://github.com/JSekellick/redragon-yama-control/blob/feature/internationalization/assets/logo.png)
 
 **English** | [Español](README.es.md)
 
