@@ -5,6 +5,7 @@ import json
 import time
 import tkinter as tk
 from pathlib import Path
+from typing import TypeVar
 from tkinter import filedialog, messagebox, simpledialog, ttk
 
 from . import device, layout
@@ -16,6 +17,9 @@ from .settings import get_setting, set_setting
 
 # With a 0 delay, the keyboard skips the event (e.g., Shift doesn't get applied).
 MIN_DELAY_MS = 10
+
+TextWidget = ttk.Label | ttk.Button | ttk.Radiobutton | ttk.Checkbutton
+TWidget = TypeVar("TWidget", bound=TextWidget)
 
 
 class App(tk.Tk):
@@ -37,13 +41,13 @@ class App(tk.Tk):
         self.configure(bg=BG)
         self.resizable(False, False)
         self._style()
-        self._translated_widgets: list[tuple[tk.Widget, str]] = []
+        self._translated_widgets: list[tuple[TextWidget, str]] = []
 
         self.profile = tk.IntVar(value=0)
         self.lighting = [None] * device.PROFILES
         self.colors = [[(0, 0, 0)] * device.LED_COUNT for _ in range(device.PROFILES)]
         self.macros: list[mc.Macro] = []
-        self.assign = [{n: None for n in range(1, 13)} for _ in range(device.PROFILES)]
+        self.assign: list[dict[int, int | None]] = [{n: None for n in range(1, 13)} for _ in range(device.PROFILES)]
         self.recording = False
         self._insert_at = 0
         self.macro_limit = device.MACRO_AREA_LIMIT
@@ -133,7 +137,7 @@ class App(tk.Tk):
         self._refresh_event_labels()
         self.lighting_tab.refresh_layout()
 
-    def _localized(self, widget, key: str):
+    def _localized(self, widget: TWidget, key: str) -> TWidget:
         """Register a widget for automatic language updates."""
         widget.configure(text=tr(key))
         self._translated_widgets.append((widget, key))
@@ -280,7 +284,7 @@ class App(tk.Tk):
             return active, lighting, colors, keymaps, blob, kb.read_macro_limit()
 
         res = self.with_keyboard(read)
-        if not res:
+        if not isinstance(res, tuple):
             return
         active, self.lighting, self.colors, keymaps, blob, self.macro_limit = res
         self.macros = mc.decode_blob(blob)
@@ -438,9 +442,11 @@ class App(tk.Tk):
         ).grid(row=6, column=0, columnspan=6, sticky="e")
         return frame
 
-    def _current_macro(self):
+    def _current_macro(self) -> tuple[int | None, mc.Macro | None]:
         sel = self.macro_list.curselection()
-        return (sel[0], self.macros[sel[0]]) if sel else (None, None)
+        if sel and 0 <= sel[0] < len(self.macros):
+            return sel[0], self.macros[sel[0]]
+        return None, None
 
     def _refresh_macro_list(self, select=None):
         self.macro_list.delete(0, "end")
@@ -497,7 +503,7 @@ class App(tk.Tk):
 
     def _delete_macro(self):
         i, m = self._current_macro()
-        if m is None or not messagebox.askyesno(
+        if i is None or m is None or not messagebox.askyesno(
             tr("dialog.delete_macro"),
             tr("dialog.delete_macro_confirm", name=m.name)
         ):
@@ -513,7 +519,7 @@ class App(tk.Tk):
 
     def _rename_macro(self):
         i, m = self._current_macro()
-        if m is not None and self.name_var.get().strip():
+        if i is not None and m is not None and self.name_var.get().strip():
             m.name = self.name_var.get().strip()
             self.macro_list.delete(i)
             self.macro_list.insert(i, m.name)
@@ -667,6 +673,8 @@ class App(tk.Tk):
         if m is None:
             self._new_macro()
             _, m = self._current_macro()
+        if m is None:
+            return
         text = simpledialog.askstring(
             tr("dialog.enter_text"),
             tr("dialog.enter_text_prompt"),
@@ -692,11 +700,13 @@ class App(tk.Tk):
         _, m = self._current_macro()
         if not self.recording and m is None:
             self._new_macro()
+            _, m = self._current_macro()
+            if m is None:
+                return
         self.recording = not self.recording
         self._pressed.clear()
         self._last_event_time = None
-        if self.recording:
-            _, m = self._current_macro()
+        if self.recording and m is not None:
             self._insert_at = self._insert_position(m)
             where = (
                 tr("macro.record_end")
@@ -716,6 +726,7 @@ class App(tk.Tk):
             )
             self.rec_sink.focus_set()
         else:
+            self.recording = False
             self.rec_button.configure(
                 text=tr("macro.record")
             )
