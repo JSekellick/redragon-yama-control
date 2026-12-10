@@ -21,6 +21,7 @@ import sys
 import unicodedata
 from dataclasses import dataclass, field
 from .i18n import get_language
+from .layout import get_layout
 
 TYPE_KEY = 2
 
@@ -77,6 +78,14 @@ MOD_NAMES_EN = {
     MOD_RWIN: "Right Win",
 }
 
+# ANSI key legends, independent of the interface language.
+HID_NAMES_ANSI = {
+    0x2D: "- _", 0x2E: "= +", 0x2F: "[ {", 0x30: "] }",
+    0x31: "\\ |", 0x33: "; :", 0x34: "' \"", 0x35: "` ~",
+    0x36: ", <", 0x37: ". >", 0x38: "/ ?",
+    0x32: "Non-US # ~", 0x64: "Non-US \\ |",
+}
+
 # Código de escaneo (set 1) → código HID. Las teclas extendidas llevan 0xE000.
 SCAN_TO_HID = {
     0x01: 0x29, 0x0C: 0x2D, 0x0D: 0x2E, 0x0E: 0x2A, 0x0F: 0x2B,
@@ -124,11 +133,16 @@ class Event:
             return f"(evento tipo {self.raw_kind}, sin editar)"
 
         if self.is_modifier:
+            if self.code == MOD_RALT and get_layout() == "us_ansi":
+                return "Right Alt" if english else "Alt der."
             names = MOD_NAMES_EN if english else MOD_NAMES
             return names.get(
                 self.code,
                 f"Mod 0x{self.code:02X}"
             )
+
+        if get_layout() == "us_ansi" and self.code in HID_NAMES_ANSI:
+            return HID_NAMES_ANSI[self.code]
 
         if english:
             return HID_NAMES_EN.get(

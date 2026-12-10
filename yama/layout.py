@@ -91,3 +91,21 @@ def g_default_entry(n: int) -> bytes:
 
 def g_macro_entry(macro_index: int) -> bytes:
     return bytes((0x05, 0x01, macro_index))
+
+
+# Physical macro key label preference. RGB geometry remains ISO until verified.
+SUPPORTED_LAYOUTS = {
+    "latam_iso": "Español (Latinoamérica) — ISO",
+    "us_ansi": "English (US) — ANSI",
+}
+DEFAULT_LAYOUT = "latam_iso"
+_active_layout = DEFAULT_LAYOUT
+
+def set_layout(value: str) -> None:
+    global _active_layout
+    if value not in SUPPORTED_LAYOUTS:
+        raise ValueError(f"Unknown keyboard layout: {value}")
+    _active_layout = value
+
+def get_layout() -> str:
+    return _active_layout

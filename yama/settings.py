@@ -11,6 +11,7 @@ SETTINGS_FILE = APP_DIR / "settings.json"
 
 DEFAULT_SETTINGS = {
     "language": "en",
+    "keyboard_layout": "latam_iso",
 }
 
 

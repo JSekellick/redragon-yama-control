@@ -28,6 +28,10 @@ class App(tk.Tk):
             saved_language = "en"
 
         set_language(saved_language)
+        saved_layout = get_setting("keyboard_layout", layout.DEFAULT_LAYOUT)
+        if not isinstance(saved_layout, str) or saved_layout not in layout.SUPPORTED_LAYOUTS:
+            saved_layout = layout.DEFAULT_LAYOUT
+        layout.set_layout(saved_layout)
 
         self.title(tr("app.title"))
         self.configure(bg=BG)
@@ -85,6 +89,18 @@ class App(tk.Tk):
         self.language_label.pack(side="right")
 
 
+        layout_row = ttk.Frame(self, padding=(10, 0, 10, 6))
+        layout_row.pack(fill="x")
+        self._localized(ttk.Label(layout_row), "settings.macro_layout").pack(side="left")
+        self.layout_combo = ttk.Combobox(
+            layout_row, state="readonly", width=32,
+            values=list(layout.SUPPORTED_LAYOUTS.values())
+        )
+        self.layout_combo.set(layout.SUPPORTED_LAYOUTS[layout.get_layout()])
+        self.layout_combo.pack(side="left", padx=8)
+        self.layout_combo.bind("<<ComboboxSelected>>", self._layout_changed)
+        self._localized(ttk.Label(layout_row), "settings.layout_preview_pending").pack(side="left")
+
         self.nb = ttk.Notebook(self)
         nb = self.nb
         nb.pack(fill="both", expand=True, padx=10, pady=(0, 10))
@@ -118,6 +134,18 @@ class App(tk.Tk):
 
         self._refresh_language()
 
+    def _layout_changed(self, event=None):
+        selected = self.layout_combo.current()
+        if selected < 0:
+            return
+        code = list(layout.SUPPORTED_LAYOUTS)[selected]
+        layout.set_layout(code)
+        try:
+            set_setting("keyboard_layout", code)
+        except OSError:
+            messagebox.showwarning(tr("dialog.settings"), tr("settings.layout_save_error"))
+        self._refresh_event_labels()
+
     def _localized(self, widget, key: str):
         """Register a widget for automatic language updates."""
         widget.configure(text=tr(key))
@@ -149,25 +177,7 @@ class App(tk.Tk):
         self.events_view.heading("acc", text=tr("macro.action"))
         self.events_view.heading("tecla", text=tr("macro.key"))
         self.events_view.heading("espera", text=tr("macro.delay"))
-        _, current_macro = self._current_macro()
-
-        if current_macro is not None:
-            for row in self.events_view.get_children():
-                index = int(row)
-
-                if 0 <= index < len(current_macro.events):
-                    ev = current_macro.events[index]
-
-                    self.events_view.item(
-                        row,
-                        values=(
-                            tr("macro.press")
-                            if ev.down
-                            else tr("macro.release"),
-                            ev.label(),
-                            ev.delay_ms
-                        )
-                    )
+        self._refresh_event_labels()
 
         used = len(mc.encode_blob(self.macros))
 
@@ -199,6 +209,27 @@ class App(tk.Tk):
         )
 
         self.lighting_tab.refresh_language()
+
+    def _refresh_event_labels(self):
+        _, current_macro = self._current_macro()
+
+        if current_macro is not None:
+            for row in self.events_view.get_children():
+                index = int(row)
+
+                if 0 <= index < len(current_macro.events):
+                    ev = current_macro.events[index]
+
+                    self.events_view.item(
+                        row,
+                        values=(
+                            tr("macro.press")
+                            if ev.down
+                            else tr("macro.release"),
+                            ev.label(),
+                            ev.delay_ms
+                        )
+                    )
 
     def _style(self):
         style = ttk.Style(self)
@@ -607,7 +638,7 @@ class App(tk.Tk):
             text=tr("dialog.press_new_key"),
             padding=(30, 20)
         ).pack()
-        ttk.Button(win, text="Cancelar", takefocus=0, command=win.destroy).pack(pady=(0, 14))
+        ttk.Button(win, text=tr("dialog.cancel"), takefocus=0, command=win.destroy).pack(pady=(0, 14))
         result = []
 
         def on_key(e):
@@ -829,35 +860,6 @@ class App(tk.Tk):
 
         usage = []
 
-        if self.with_keyboard(write):
-            self.status.set(
-                tr("status.macros_saved", usage=usage[0])
-            )
-            return
-        def write(kb):
-            limit = kb.read_macro_limit()
-            blob = mc.encode_blob(self.macros)
-            if len(blob) > limit:
-                short = mc.encode_blob(self.macros, names=False)
-                if len(short) > limit or not messagebox.askyesno(
-                        "Falta espacio",
-                        f"Las macros ocupan {len(blob)} de {limit} bytes. Sin guardar sus nombres "
-                        f"ocupan {len(short)} y sí caben (al volver a leerlas se llamarán «Macro 1», "
-                        "«Macro 2»…). ¿Guardarlas sin nombres?"):
-                    raise ValueError(f"Las macros ocupan {len(blob)} bytes y el teclado admite {limit}. "
-                                     "Acorta o borra alguna.")
-                blob = short
-            kb.write_macros_blob(blob)
-            usage.append(f"{len(blob)} de {limit} bytes usados")
-            for p in range(device.PROFILES):
-                entries = {}
-                for n, idx in layout.G_KEY_INDEX.items():
-                    target = self.assign[p][n]
-                    entries[idx] = (layout.g_macro_entry(target) if target is not None
-                                    else layout.g_default_entry(n))
-                kb.write_keymap_entries(p, entries)
-
-        usage = []
         if self.with_keyboard(write):
             self.status.set(
                 tr("status.macros_saved", usage=usage[0])

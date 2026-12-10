@@ -222,7 +222,10 @@ TRANSLATIONS = {
         "device.no_response": "The keyboard did not respond to command 0x{cmd:02X}.",
         "device.command_rejected": "The keyboard rejected command 0x{cmd:02X} (offset 0x{offset:X}). Rejection doesn't feel good, does it?",
         "device.invalid_backup": "This file is not a yama-control backup.",
-
+        "settings.macro_layout": "Macro key layout:",
+        "settings.layout_preview_pending": "RGB preview remains ISO for now.",
+        "settings.layout_save_error": "Unable to save keyboard layout preference.",
+        "dialog.cancel": "Cancel",
     },
     "es": {
         "app.title": "Redragon Yama — control",
@@ -438,7 +441,10 @@ TRANSLATIONS = {
         "device.no_response": "El teclado no respondió al comando 0x{cmd:02X}",
         "device.command_rejected": "El teclado rechazó el comando 0x{cmd:02X} (offset 0x{offset:X})",
         "device.invalid_backup": "Este archivo no es un respaldo de yama-control.",
-
+        "settings.macro_layout": "Distribución de teclas de macros:",
+        "settings.layout_preview_pending": "La vista RGB sigue en ISO por ahora.",
+        "settings.layout_save_error": "No se pudo guardar la distribución del teclado.",
+        "dialog.cancel": "Cancelar",
     },
 }
 
