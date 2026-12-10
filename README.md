@@ -1,165 +1,203 @@
-# Redragon Yama (K550RGB-1): control en español
+# Redragon Yama (K550RGB-1) — YamaControl
 
-Programa libre para controlar las luces y las macros del teclado **Redragon K550RGB-1 (Yama)**
-en Windows. Reemplaza al programa oficial de Redragon y corrige sus fallas.
+**English** | [Español](README.es.md)
 
-> **Distribución del teclado: Español Latinoamérica (ISO).**
-> El programa dibuja y corrige el teclado **en español latinoamericano**: con **Ñ**, la tecla
-> **`< >`** junto al Shift izquierdo y la tecla **`}`** junto al Enter. El programa oficial
-> solo muestra el teclado en inglés (US) y no deja iluminar esas teclas.
+A free, open-source Windows utility for configuring RGB lighting and macros on the **Redragon K550RGB-1 (Yama)** keyboard without relying on the official Redragon software.
 
-![Pestaña de iluminación](docs/iluminacion.png)
+## About this fork
 
-## Qué corrige
+This project is a community-maintained fork of [aldoboomer/redragon-yama-control](https://github.com/aldoboomer/redragon-yama-control). Full credit goes to the original developer, **aldoboomer**, for reverse-engineering the keyboard protocol, creating the original application, and enabling software-based programming of the dedicated G1–G12 macro keys.
 
-| Problema del programa oficial | Causa | Con este programa |
+This fork, maintained by [JSekellick](https://github.com/JSekellick), builds on that work to provide both English and Spanish interfaces, additional keyboard layouts, and eventually a portable Windows application. The original Spanish interface and Latin American keyboard layout will be preserved.
+
+The original copyright and [MIT license](LICENSE) are retained. This is an independent, unofficial project and is not affiliated with, endorsed by, or supported by Redragon. Changes in this fork are not necessarily endorsed by the upstream developer.
+
+> **Development status:** English and Spanish language selection and persistent language preferences have been implemented and manually verified. Much of the macro editor has been localized. Remaining dialog translations, the backup and lighting interfaces, native US ANSI visualization, and portable packaging are still in development. The development branch is not a finished release.
+
+## Language and keyboard layout support
+
+Application language and physical keyboard layout are intended to be independently selectable. Changing the interface language does not change the keyboard's hardware key codes or Windows input layout.
+
+| Feature | Status |
+|---|---|
+| Spanish interface | Original language; retained |
+| English interface | Partially implemented; development ongoing |
+| Live language selection | Implemented and manually verified |
+| Persistent language preference | Implemented and manually verified |
+| Latin American Spanish (ISO) visualization | Original supported layout |
+| US English (ANSI) macro programming | Verified on the maintainer's keyboard |
+| Native US ANSI visualization and LED mapping | Planned; hardware mapping requires verification |
+| Independent keyboard layout selector | Planned |
+| Portable Windows executable | Planned |
+
+The original application displays a Latin American Spanish ISO keyboard, including **Ñ**, the **`< >`** key beside left Shift, and the **`}`** key beside Enter. The original developer reports that the official software displays only the US ANSI layout and cannot individually illuminate those additional keys.
+
+![Original lighting tab in Spanish](docs/iluminacion.png)
+
+*Screenshots show the original Spanish interface; updated bilingual screenshots will be added as development progresses.*
+
+## What it fixes
+
+The following fixes were introduced by the original project.
+
+| Problem with official software | Cause identified upstream | Solution |
 |---|---|---|
-| El **rojo y el verde salen cambiados** | El teclado espera el color en orden verde-rojo-azul y el programa lo manda como rojo-verde-azul | Los colores salen como los eliges |
-| Solo muestra el **teclado en inglés (US)** | Su imagen y su configuración son de un teclado ANSI | Teclado **español latinoamericano (ISO)**: Ñ, `< >` y `}` se ven y se pueden iluminar |
-| **No deja asignar macros a G1–G12** | En su configuración las teclas G vienen desactivadas | Cualquier macro en cualquier G, por perfil (P1, P2, P3) |
+| Red and green are reversed | The keyboard expects green-red-blue order, while the software sends red-green-blue | Colors appear as selected |
+| Only the US English keyboard is displayed | The image and configuration use an ANSI keyboard | Latin American ISO keys, including Ñ, `< >`, and `}`, can be displayed and illuminated |
+| G1–G12 cannot be assigned macros through software | G keys are disabled in the official configuration | Assign any macro to any G key, independently for profiles P1, P2 and P3 |
 
-Además agrega:
-- Macros generadas desde un texto, que respetan tu distribución de Windows: ñ, tildes y la @ con AltGr.
-- Corrección de teclas en medio de una macro larga.
-- Pintura por grupos, rectángulo y degradado.
-- Diseños guardados, deshacer y rehacer.
-- Vista previa animada de los efectos.
-- Respaldo completo de la memoria del teclado.
+Additional features include:
 
-## Requisitos
+- Generate macros from text using the active Windows keyboard layout, including ñ, accented characters and @ with AltGr where applicable.
+- Edit individual keystrokes within long macros.
+- Paint lighting by groups, rectangles and gradients.
+- Save lighting designs, with undo and redo.
+- Preview animated effects on screen.
+- Back up the keyboard's entire configuration memory.
 
-- **Windows 10 u 11.**
-- **Python 3.10 o superior.** Descárgalo de [python.org](https://www.python.org/downloads/).
-  Durante la instalación **marca la casilla «Add python.exe to PATH»**.
-- El teclado **Redragon K550RGB-1 (Yama)** conectado por USB. En Windows aparece como
-  «RGB Keyboard», con identificador USB `320F:5000`.
+## Requirements
 
-## Cómo instalarlo y abrirlo
+- **Windows 10 or 11.**
+- **Python 3.10 or later.** Download from [python.org](https://www.python.org/downloads/) and select **Add python.exe to PATH** during installation. This fork is being developed using Python 3.12; compatibility of new changes with every supported Python version has not yet been verified.
+- A **Redragon K550RGB-1 (Yama)** connected via USB. Windows identifies it as `RGB Keyboard`, with USB ID `320F:5000`.
 
-1. Descarga el programa. Elige una de estas formas:
-   - **Sin git:** en esta página, botón verde **Code → Download ZIP**, y descomprímelo
-     donde quieras (por ejemplo en `Documentos`).
-   - **Con git:**
-     ```bash
-     git clone https://github.com/aldoboomer/redragon-yama-control.git
+## Installation and launch
+
+1. Download the project using either method:
+   - **Without Git:** select the desired branch on [GitHub](https://github.com/JSekellick/redragon-yama-control), then choose **Code → Download ZIP** and extract it to a folder of your choice.
+   - **With Git:**
+
+     ```powershell
+     git clone https://github.com/JSekellick/redragon-yama-control.git
+     cd redragon-yama-control
      ```
-2. **Cierra el programa de Redragon** si está abierto, también desde el área de notificaciones
-   junto al reloj. Los dos hablan con el teclado y se pisan. Si ya no lo vas a usar, puedes desinstalarlo.
-3. Abre la carpeta y haz **doble clic en `Yama.bat`**.
-   - La primera vez aparece una ventana negra unos segundos mientras instala lo necesario
-     (la librería `hidapi`, en una carpeta `.venv` dentro de la misma carpeta, sin tocar el resto del PC).
-   - Las siguientes veces abre directamente.
 
-Si prefieres usar la consola:
+     The default branch may still contain the original Spanish application. For the current bilingual development work, select the `feature/internationalization` branch:
 
-```bash
+     ```powershell
+     git switch feature/internationalization
+     ```
+
+2. **Close the official Redragon software**, including its notification-area icon. Both applications communicate with the keyboard and can interfere with one another. If you no longer use the official software, you may uninstall it.
+3. Open the project folder and double-click `Yama.bat`.
+   - On first launch, a console window appears while the required `hidapi` library is installed into a local `.venv` virtual environment.
+   - Subsequent launches open the application directly.
+
+Alternatively, from PowerShell in the project directory:
+
+```powershell
 python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python -m yama
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m yama
 ```
 
-Todo queda guardado **en el teclado**, así que el programa no necesita quedar abierto ni arrancar con Windows.
+Keyboard lighting and saved macros are stored **on the keyboard itself**. The application does not need to remain open or start with Windows. No firmware replacement is required. Application preferences and saved local files are separate from onboard settings.
 
-## Cómo se usa
+## Usage
 
-Arriba eliges el **perfil (P1, P2, P3)** que vas a editar. Las luces y las teclas G se configuran
-por perfil, y en el teclado se cambia de perfil con las teclas P1–P3.
+Select the **profile (P1, P2 or P3)** you want to edit at the top of the application. Lighting and G-key assignments are configured per profile. Use the physical P1–P3 keys to change profiles on the keyboard.
 
-### Iluminación
+On the bilingual development branch, use the language selector to switch between English and Español. Some controls remain untranslated while development continues. The selected language is saved between sessions.
 
-- **Efecto**: fijo, respiración, olas, arcoíris, reactivos al pulsar, estrellas, etc. Cada efecto
-  deja activos solo los controles que usa: velocidad, dirección, color o multicolor.
-- **Personalizado** = un color por tecla:
-  - Pinta con clic o arrastrando (*Pincel*), o una zona entera con *Rectángulo*.
-  - Los botones de grupo pintan WASD, flechas, letras, números, F1–F12, numérico, navegación o especiales.
-  - **Degradado** del color del pincel a un segundo color, horizontal o vertical.
-  - Código hex, colores recientes y **clic derecho** en una tecla para tomar su color.
-  - **Deshacer / Rehacer**: Ctrl+Z / Ctrl+Y.
-- **Diseños**: guarda tus diseños con nombre y cárgalos después. **Copiar perfil** pasa la
-  iluminación a otro perfil.
-- **Vista previa animada**: muestra en pantalla cómo se mueve el efecto, de forma aproximada.
-- Nada llega al teclado hasta que presionas **Aplicar al teclado**.
+### Lighting
 
-El modo Personalizado del teclado es estático. El firmware no permite animar colores
-distintos por tecla: los efectos animados usan un solo color o el arcoíris.
+The lighting controls below are described in English, with original Spanish labels where useful.
 
-### Macros en G1–G12
+- **Effect (Efecto):** static, breathing, waves, rainbow, keypress-reactive effects, stars and more. Each effect enables only the controls it uses: speed, direction, color or multicolor.
+- **Custom (Personalizado):** assign one color per key.
+  - Click or drag with the brush (*Pincel*), or paint an entire area using the rectangle tool (*Rectángulo*).
+  - Group buttons paint WASD, arrows, letters, numbers, F1–F12, numpad, navigation or special keys.
+  - Apply a horizontal or vertical gradient from the brush color to a second color.
+  - Enter hexadecimal colors, select recent colors, or right-click a key to sample its color.
+  - Undo/Redo: Ctrl+Z / Ctrl+Y.
+- **Designs (Diseños):** save named designs and reload them later. Copy profile transfers lighting to another profile.
+- **Animated preview:** displays an approximate animation of the effect on screen.
+- Lighting changes are not sent to the keyboard until you select **Apply to Keyboard (Aplicar al teclado)**.
 
-![Pestaña de macros](docs/macros.png)
+The keyboard's custom lighting mode is static. The firmware does not support animated individual per-key colors in this mode; animated effects use a single color or rainbow colors.
 
-1. **Nueva** crea una macro. Ponle un nombre.
-2. Llénala con **● Grabar** (tecleas la secuencia y luego **■ Detener**) o con **Escribir texto…**.
-3. Para corregir, haz doble clic en la *Tecla* equivocada y presiona la correcta. **Borrar tecla**
-   quita una pulsación completa. Lo que grabes o escribas se inserta después del evento seleccionado.
-4. En el panel derecho elige qué **G** la ejecuta y presiona **Guardar macros en el teclado**.
+### G1–G12 macros
 
-- **De fábrica** deja la G como viene: reproduce lo que grabes directamente en el teclado con su tecla **Rec**.
-- El teclado tiene **3.072 bytes** para todas las macros juntas, unas 350 pulsaciones simples.
-  Abajo de la lista ves cuánto llevas usado.
+![Original macro tab in Spanish](docs/macros.png)
 
-### Respaldo
+1. Select **New (Nueva)** to create a macro and give it a name.
+2. Use **● Record (Grabar)** to capture keystrokes, then **■ Stop (Detener)**, or select **Enter Text… (Escribir texto…)** to generate events from text.
+3. Double-click an incorrect key to replace it. **Delete Key (Borrar tecla)** removes a complete keypress. Recorded or generated events are inserted after the selected event, or at the end if none is selected.
+4. In the right-hand panel, select the G key that should execute the macro and click **Save Macros to Keyboard (Guardar macros en el teclado)**.
 
-La primera vez que abres el programa se guarda un respaldo automático de todo lo que tenía el
-teclado en `%APPDATA%\yama-control\respaldo-inicial.json`. Desde la pestaña **Respaldo** puedes
-guardar otros y restaurarlos.
+- **Factory Default (De fábrica)** restores the G key's original behavior: playing a macro recorded directly on the keyboard using its Rec key.
+- The keyboard provides **3,072 bytes** of shared macro storage, approximately 350 simple keystrokes. Actual capacity depends on event count and names. The editor displays current memory usage.
 
-## Si tu Yama no es latinoamericano
+### Backup
 
-- **Español de España (ISO):** funciona igual, porque las teclas están en las mismas posiciones.
-  Solo cambian algunas etiquetas en pantalla, por ejemplo `Ç`.
-- **Inglés (US, ANSI):** las luces y las macros funcionan, pero el dibujo no coincide del todo.
-  Faltaría la tecla `< >` y el Enter tiene otra forma.
-- **Macros de texto:** siempre usan la distribución que tengas activa en Windows, así que
-  funcionan con cualquiera.
+On first launch, the application automatically backs up the keyboard's existing configuration to:
 
-Si quieres agregar otra distribución, abre un *issue*. Las posiciones están en
-[`yama/layout.py`](yama/layout.py).
-
-## Problemas comunes
-
-**La rueda de volumen no hace nada.** La rueda no depende de este programa: el teclado manda
-las teclas estándar de subir y bajar volumen. Si Windows no reacciona, casi siempre hay otro
-programa capturando las teclas de volumen:
-
-- **Voicemeeter**: en *Menu → Shortcut Key (Hook)* desmarca **Hook Volume Keys**. Con esa
-  opción activa, la rueda mueve el nivel de Voicemeeter en vez del volumen de Windows.
-- **Discord** u otros programas con atajos globales: prueba cerrándolos.
-
-Para confirmarlo, cierra esos programas y gira la rueda: debería aparecer el indicador de
-volumen de Windows.
-
-**«No encontré el Redragon Yama».** Revisa que el teclado esté conectado y que el programa de
-Redragon esté cerrado, también desde el área de notificaciones junto al reloj.
-
-## Advertencias
-
-- **Probado solo con el Redragon K550RGB-1 (Yama).** Otros teclados de distintas marcas usan el
-  mismo identificador USB `320F:5000`, pero pueden tener otra disposición interna. Con ellos el
-  programa podría asignar mal las teclas G. Si lo pruebas con otro modelo, **guarda un respaldo antes**.
-- El teclado guarda los colores en una memoria permanente que soporta una cantidad limitada de
-  grabaciones, normalmente miles. Usarlo normalmente, incluso aplicando decenas de veces al día,
-  no es un problema. Por la misma razón el programa no anima colores por tecla desde el PC.
-- Proyecto independiente, **sin relación con Redragon**. Se usa bajo tu propio riesgo (ver [licencia](LICENSE)).
-
-## Cómo funciona (protocolo)
-
-Descifrado desde el ejecutable oficial (`Redragon K550RGB-1 Keyboard.exe`, 2022) y verificado en
-el teclado. El detalle está en [`yama/device.py`](yama/device.py) y [`yama/macros.py`](yama/macros.py).
-
-- USB `320F:5000`, colección HID vendor `0xFF1C/0x92`, paquetes de 64 bytes con report id `0x04`
-  y checksum de 16 bits en los bytes 1–2.
-- Comandos: `01` inicio, `02` fin, `03` capacidades, `05/06` leer o escribir la iluminación
-  (bloques de `0x2A` por perfil), `07/08` mapa de teclas (`0x200` por perfil), `09/0A` macros,
-  `10/11` colores por tecla (`0x200` por perfil, en orden **G, R, B**).
-- Espacio para macros: byte 11 de las capacidades × 128. En el Yama son 3.072 bytes.
-- Una tecla G con macro se guarda como `05 01 <índice>`. La de fábrica es `06 cc cc`, con `cc = 0x11 + n`.
-- Los eventos de macro necesitan al menos 10 ms de espera. Con 0 ms el teclado se salta el evento.
-
-Es la familia de chip que [OpenRGB](https://openrgb.org) llama «EVision». De su tabla sale qué
-parámetros usa cada efecto.
-
-## Desarrollo
-
-```bash
-.venv\Scripts\python -m unittest
+```text
+%APPDATA%\yama-control\respaldo-inicial.json
 ```
+
+Use the **Backup (Respaldo)** tab to create additional backups or restore a saved configuration. Restoring replaces the keyboard's stored configuration. Keep an original backup in a safe location before making changes.
+
+## Keyboard compatibility
+
+- **Latin American Spanish (ISO):** the original supported visualization and LED mapping.
+- **Spanish (Spain, ISO):** according to the upstream project, the physical key positions are compatible, although some on-screen labels differ, such as Ç.
+- **US English (ANSI):** the upstream project reports lighting and macro support; dedicated macro programming and onboard persistence have been manually verified on the maintainer's US keyboard. The current lighting drawing still reflects the ISO layout, including an extra `< >` key and a differently shaped Enter key. Native ANSI visualization and LED verification are planned.
+- **Text-generated macros:** use the active Windows keyboard layout. Ensure the intended Windows layout is active when generating and playing punctuation-sensitive macros.
+
+To request another layout, open a GitHub issue. Physical key positions are defined in [`yama/layout.py`](yama/layout.py).
+
+## Troubleshooting
+
+**The volume wheel does nothing.** The wheel is independent of this utility. The keyboard sends standard volume-up and volume-down commands. Another application may be intercepting them:
+
+- **Voicemeeter:** under *Menu → Shortcut Key (Hook)*, disable **Hook Volume Keys**. When enabled, the wheel adjusts Voicemeeter rather than Windows volume.
+- **Discord** or other applications with global shortcuts: try closing them.
+
+Close the suspected programs and turn the wheel again. Windows should display its volume indicator.
+
+**Keyboard not found (No encontré el Redragon Yama).** Check the USB connection and make sure the official Redragon software is fully closed, including in the notification area.
+
+## Warnings and disclaimer
+
+- The original project was tested only with the Redragon K550RGB-1 (Yama). Other keyboards may share USB ID `320F:5000` but have different internal mappings. A matching USB ID alone does not guarantee compatibility. Using the utility on another model may assign keys incorrectly or overwrite configuration data. Avoid unsupported hardware unless you understand the risks.
+- Back up your keyboard before making changes. This utility writes directly to onboard configuration memory; restoring a backup also replaces stored data.
+- The original developer notes that the nonvolatile lighting memory has a finite write endurance, typically thousands of writes, and considers ordinary use acceptable. Exact endurance is not independently established for every device. Avoid unnecessary repeated writes; the application does not stream animated per-key colors from the PC for this reason.
+- Macros and backups may contain readable passwords, PINs or other sensitive text. Do not commit personal backups, macro exports or credentials to GitHub. Do not use macros as a secure password storage mechanism.
+- This software is provided **as is**, without warranty, under the [MIT license](LICENSE). Use it at your own risk. Neither the upstream author nor the fork maintainer guarantees compatibility, uninterrupted operation or recovery from incorrect configuration writes. Refer to the license for the applicable warranty and liability terms.
+- This project is unofficial and independent of Redragon. Product names are used solely to identify compatible hardware.
+
+## How it works (protocol)
+
+The original developer reverse-engineered the official executable (`Redragon K550RGB-1 Keyboard.exe`, 2022) and verified the protocol on the keyboard. See [`yama/device.py`](yama/device.py) and [`yama/macros.py`](yama/macros.py) for details.
+
+- USB `320F:5000`, vendor HID collection `0xFF1C/0x92`, 64-byte packets with report ID `0x04` and a 16-bit checksum in bytes 1–2.
+- Commands: `01` start, `02` end, `03` capabilities, `05/06` read/write lighting (`0x2A`-byte blocks per profile), `07/08` keymap (`0x200` bytes per profile), `09/0A` macros, `10/11` per-key colors (`0x200` bytes per profile, in **G, R, B** order).
+- Macro capacity: byte 11 of capabilities × 128; 3,072 bytes on the Yama.
+- A G key assigned to a macro is stored as `05 01 <index>`. The factory entry is `06 cc cc`, where `cc = 0x11 + n`.
+- Macro events require a delay of at least 10 ms. At 0 ms, the keyboard skips the event.
+
+The original project identifies this chip family as the one [OpenRGB](https://openrgb.org) calls EVision. Its effect parameter table informed the original implementation.
+
+## Development and contributions
+
+Run the automated tests from the repository root:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+The original 12-test baseline passed before localization changes. Additional internationalization tests have been introduced; the current development changes still require final regression verification.
+
+See [DEVELOPMENT.md](DEVELOPMENT.md) for architecture and development notes, [ROADMAP.md](ROADMAP.md) for planned improvements, and [CHANGELOG.md](CHANGELOG.md) for project changes, on the development branch where these files are available.
+
+Contributions, bug reports and additional translations are welcome. Keep UI language separate from hardware identifiers and keyboard geometry, preserve the original protocol and license, and test changes before submitting a pull request. Never attach personal macro contents or unredacted keyboard backups to issues.
+
+## Credits and license
+
+- **Original author:** [aldoboomer](https://github.com/aldoboomer) — original application, protocol research and hardware support.
+- **Upstream repository:** [aldoboomer/redragon-yama-control](https://github.com/aldoboomer/redragon-yama-control).
+- **Fork maintainer:** [JSekellick](https://github.com/JSekellick) — bilingual interface development and planned US ANSI and portable application improvements.
+- **OpenRGB:** credited by the original project for EVision effect parameter information.
+
+Distributed under the original [MIT license](LICENSE). The original copyright notice must be preserved in redistributed copies.
