@@ -32,9 +32,7 @@ The original application displays a Latin American Spanish ISO keyboard, includi
 ![Original lighting tab in Spanish](https://raw.githubusercontent.com/JSekellick/redragon-yama-control/main/docs/iluminacion.png)
 
 English US layout
-<p align="center">
-  <img src="assets/Keyboard_EN-US.png" alt="US ANSI Keyboard Layout" width="900">
-</p>
+![English US layout](assets/Keyboard_EN-US_Layout.png)
 
 ## What it fixes
 
