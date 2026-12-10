@@ -63,3 +63,30 @@ def set_setting(key: str, value) -> None:
     settings = load_settings()
     settings[key] = value
     save_settings(settings)
+
+def has_valid_settings() -> bool:
+    """Check whether first-run configuration is complete."""
+
+    from .i18n import SUPPORTED_LANGUAGES
+    from .layout import SUPPORTED_LAYOUTS
+
+    try:
+        data = json.loads(
+            SETTINGS_FILE.read_text(encoding="utf-8")
+        )
+
+        if not isinstance(data, dict):
+            return False
+
+        language = data.get("language")
+        keyboard_layout = data.get("keyboard_layout")
+
+        return (
+            isinstance(language, str)
+            and language in SUPPORTED_LANGUAGES
+            and isinstance(keyboard_layout, str)
+            and keyboard_layout in SUPPORTED_LAYOUTS
+        )
+
+    except (OSError, ValueError):
+        return False

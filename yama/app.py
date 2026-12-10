@@ -13,7 +13,14 @@ from . import macros as mc
 from .lighting import LightingTab
 from .theme import APP_DIR, BG, FG, PANEL
 from .i18n import tr, set_language, get_language, SUPPORTED_LANGUAGES
-from .settings import get_setting, set_setting
+from .settings import (
+    get_setting,
+    set_setting,
+    save_settings,
+    load_settings,
+    has_valid_settings,
+)
+from .welcome import show_welcome
 
 # With a 0 delay, the keyboard skips the event (e.g., Shift doesn't get applied).
 MIN_DELAY_MS = 10
@@ -25,6 +32,32 @@ TWidget = TypeVar("TWidget", bound=TextWidget)
 class App(tk.Tk):
     def __init__(self):
         super().__init__()
+
+        self.startup_cancelled = False
+        self.withdraw()
+        self._style()
+
+        if not has_valid_settings():
+            preferences = show_welcome(self)
+
+            if preferences is None:
+                self.startup_cancelled = True
+                self.destroy()
+                return
+
+            try:
+                settings = load_settings()
+                settings.update(preferences)
+                save_settings(settings)
+            except OSError as exc:
+                messagebox.showerror(
+                    "Settings / Ajustes",
+                    str(exc),
+                    parent=self
+                )
+                self.startup_cancelled = True
+                self.destroy()
+                return
 
         saved_language = get_setting("language", "en")
 
@@ -40,7 +73,6 @@ class App(tk.Tk):
         self.title(tr("app.title"))
         self.configure(bg=BG)
         self.resizable(False, False)
-        self._style()
         self._translated_widgets: list[tuple[TextWidget, str]] = []
 
         self.profile = tk.IntVar(value=0)
@@ -103,6 +135,7 @@ class App(tk.Tk):
         self.status = tk.StringVar(value="")
         ttk.Label(self, textvariable=self.status, padding=(10, 0, 10, 8)).pack(fill="x")
 
+        self.deiconify()
         self.after(100, self._startup)
 
     # --- utilidades ---------------------------------------------------------
@@ -1003,4 +1036,7 @@ class App(tk.Tk):
 
 
 def main():
-    App().mainloop()
+    app = App()
+
+    if not app.startup_cancelled:
+        app.mainloop()
