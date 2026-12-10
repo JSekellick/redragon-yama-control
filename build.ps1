@@ -51,6 +51,9 @@ Copy-Item ".\README.es.md" $PackageDir
 Copy-Item ".\LICENSE" $PackageDir
 Copy-Item ".\CHANGELOG.md" $PackageDir
 
+# Include third-party license notices.
+Copy-Item ".\licenses" $PackageDir -Recurse -Force
+
 # Create portable release archive.
 $ZipPath = Join-Path $ReleaseDir "$ReleaseName.zip"
 
