@@ -23,6 +23,8 @@ import contextlib
 
 import hid
 
+from .i18n import tr
+
 VID, PID = 0x320F, 0x5000
 USAGE_PAGE = 0xFF1C
 
@@ -94,8 +96,7 @@ class Yama:
                 break
         if path is None:
             raise KeyboardNotFound(
-                "No encontré el Redragon Yama (USB 320F:5000). "
-                "¿Está conectado? Cierra el programa de Redragon si está abierto."
+                tr("device.not_found")
             )
         self._dev = hid.device()
         self._dev.open_path(path)
@@ -115,9 +116,9 @@ class Yama:
         self._dev.write(_packet(cmd, size, offset, data))
         resp = bytes(self._dev.read(64, 1000))
         if len(resp) < 8:
-            raise ProtocolError(f"El teclado no respondió al comando 0x{cmd:02X}")
+            raise ProtocolError(tr("device.no_response", cmd=cmd))
         if resp[7] in (0xFF, 0xFE) or resp[3] != cmd:
-            raise ProtocolError(f"El teclado rechazó el comando 0x{cmd:02X} (offset 0x{offset:X})")
+            raise ProtocolError(tr("device.command_rejected", cmd=cmd, offset=offset))
         return resp
 
     @contextlib.contextmanager
@@ -207,8 +208,7 @@ class Yama:
         limit = self.read_macro_limit()
         if len(blob) > limit:
             raise ValueError(
-                f"Las macros ocupan {len(blob)} bytes y el teclado admite {limit}. "
-                "Acorta o borra alguna."
+                tr("dialog.memory_exceeded", used=len(blob), limit=limit)
             )
         self._write(CMD_WRITE_MACROS, blob)
 
@@ -226,7 +226,7 @@ class Yama:
 
     def restore(self, data: dict):
         if data.get("format") != "yama-control/1":
-            raise ValueError("Este archivo no es un respaldo de yama-control.")
+            raise ValueError(tr("device.invalid_backup"))
         self._write(CMD_WRITE_CONFIG, bytes.fromhex(data["config"]))
         for p, km in enumerate(data["keymaps"]):
             self._write(CMD_WRITE_KEYMAP, bytes.fromhex(km), p * KEYMAP_STRIDE)

@@ -15,6 +15,7 @@ import random
 from dataclasses import dataclass
 
 from . import layout
+from .i18n import tr
 
 CUSTOM = 0x14
 
@@ -62,6 +63,20 @@ DIRECTIONS = {
     "lr": [(0x00, "Izquierda → derecha"), (0xFF, "Derecha → izquierda")],
     "ud": [(0x00, "Abajo → arriba"), (0xFF, "Arriba → abajo")],
 }
+
+def effect_label(effect: Effect) -> str:
+    return tr(f"effect.name.{effect.code:02x}")
+
+
+def effect_hint(effect: Effect) -> str:
+    return tr(f"effect.hint.{effect.code:02x}") if effect.hint else ""
+
+
+def direction_options(effect: Effect) -> list[tuple[int, str]]:
+    axis = effect.direction or ""
+    return [(value, tr(f"effect.direction.{axis}.{value:02x}"))
+            for value, _ in DIRECTIONS.get(axis, [])]
+
 
 BLACK = (0, 0, 0)
 

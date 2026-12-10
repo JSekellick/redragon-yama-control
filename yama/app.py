@@ -111,8 +111,8 @@ class App(tk.Tk):
                     set_setting("language", code)
                 except OSError:
                     messagebox.showwarning(
-                        "Settings",
-                        "Unable to save language preference."
+                        tr("dialog.settings"),
+                        tr("dialog.save_settings_error")
                     )
                 break
 
@@ -149,15 +149,25 @@ class App(tk.Tk):
         self.events_view.heading("acc", text=tr("macro.action"))
         self.events_view.heading("tecla", text=tr("macro.key"))
         self.events_view.heading("espera", text=tr("macro.delay"))
-        for row in self.events_view.get_children():
-            values = list(self.events_view.item(row, "values"))
+        _, current_macro = self._current_macro()
 
-            if values[0] in ("Presiona", "Press"):
-                values[0] = tr("macro.press")
-            elif values[0] in ("Suelta", "Release"):
-                values[0] = tr("macro.release")
+        if current_macro is not None:
+            for row in self.events_view.get_children():
+                index = int(row)
 
-            self.events_view.item(row, values=values)
+                if 0 <= index < len(current_macro.events):
+                    ev = current_macro.events[index]
+
+                    self.events_view.item(
+                        row,
+                        values=(
+                            tr("macro.press")
+                            if ev.down
+                            else tr("macro.release"),
+                            ev.label(),
+                            ev.delay_ms
+                        )
+                    )
 
         used = len(mc.encode_blob(self.macros))
 
@@ -171,14 +181,24 @@ class App(tk.Tk):
         )
 
         self._show_assignments()
-        
+
         self.rec_button.configure(
             text=tr(
                 "macro.stop"
                 if self.recording
                 else "macro.record"
+                
             )
         )
+
+        self.backup_description.configure(
+            text=tr(
+                "backup.description",
+                path=APP_DIR / "respaldo-inicial.json"
+            )
+        )
+
+        self.lighting_tab.refresh_language()
 
     def _style(self):
         style = ttk.Style(self)
@@ -208,10 +228,16 @@ class App(tk.Tk):
             with device.Yama() as kb, kb.session():
                 result = action(kb)
         except device.KeyboardNotFound as e:
-            messagebox.showerror("Teclado no encontrado", str(e))
+            messagebox.showerror(
+                tr("dialog.keyboard_not_found"),
+                str(e)
+            )
             return None
         except (device.ProtocolError, ValueError, OSError) as e:
-            messagebox.showerror("Error", str(e))
+            messagebox.showerror(
+                tr("dialog.error"),
+                str(e)
+            )
             return None
         if done_msg:
             self.status.set(done_msg)
@@ -248,7 +274,9 @@ class App(tk.Tk):
         self.profile.set(active)
         self._profile_changed()
         self._refresh_macro_list()
-        self.status.set(f"Leído del teclado. Perfil activo: P{active + 1}.")
+        self.status.set(
+            tr("status.keyboard_read", profile=active + 1)
+        )
 
     def _profile_changed(self):
         self.lighting_tab.show()
@@ -451,7 +479,10 @@ class App(tk.Tk):
 
     def _delete_macro(self):
         i, m = self._current_macro()
-        if m is None or not messagebox.askyesno("Borrar macro", f"¿Borrar «{m.name}»?"):
+        if m is None or not messagebox.askyesno(
+            tr("dialog.delete_macro"),
+            tr("dialog.delete_macro_confirm", name=m.name)
+        ):
             return
         del self.macros[i]
         for prof in self.assign:
@@ -516,15 +547,29 @@ class App(tk.Tk):
     def _edit_delay(self):
         _, m = self._current_macro()
         rows = self._selected_rows()
+
         if m is None or not rows:
             return
-        prompt = "Milisegundos de espera después del evento"
-        prompt += " (se aplica a todos los seleccionados):" if len(rows) > 1 else ":"
-        value = simpledialog.askinteger("Espera", prompt, initialvalue=m.events[rows[0]].delay_ms,
-                                        minvalue=MIN_DELAY_MS, maxvalue=40950, parent=self)
+
+        prompt = tr(
+            "dialog.delay_prompt_multiple"
+            if len(rows) > 1
+            else "dialog.delay_prompt"
+        )
+
+        value = simpledialog.askinteger(
+            tr("dialog.delay"),
+            prompt,
+            initialvalue=m.events[rows[0]].delay_ms,
+            minvalue=MIN_DELAY_MS,
+            maxvalue=40950,
+            parent=self
+        )
+
         if value is not None:
             for r in rows:
                 m.events[r].delay_ms = value // 10 * 10
+
             self._show_macro()
             self._select_rows(rows)
 
@@ -533,7 +578,10 @@ class App(tk.Tk):
         rows = self._selected_rows()
         if m is None or len(rows) != 1:
             if rows:
-                messagebox.showinfo("Cambiar tecla", "Selecciona un solo evento.")
+                messagebox.showinfo(
+                    tr("dialog.change_key"),
+                    tr("dialog.select_one_event")
+                )
             return
         i = rows[0]
         if m.events[i].raw_kind != mc.TYPE_KEY:
@@ -550,11 +598,15 @@ class App(tk.Tk):
 
     def _ask_key(self):
         win = tk.Toplevel(self)
-        win.title("Cambiar tecla")
+        win.title(tr("dialog.change_key"))
         win.configure(bg=PANEL)
         win.resizable(False, False)
         win.transient(self)
-        ttk.Label(win, text="Presiona la tecla nueva…", padding=(30, 20)).pack()
+        ttk.Label(
+            win,
+            text=tr("dialog.press_new_key"),
+            padding=(30, 20)
+        ).pack()
         ttk.Button(win, text="Cancelar", takefocus=0, command=win.destroy).pack(pady=(0, 14))
         result = []
 
@@ -597,8 +649,11 @@ class App(tk.Tk):
         if m is None:
             self._new_macro()
             _, m = self._current_macro()
-        text = simpledialog.askstring("Escribir texto", "Texto que debe escribir la macro "
-                                      "(usa \\n para Enter):", parent=self)
+        text = simpledialog.askstring(
+            tr("dialog.enter_text"),
+            tr("dialog.enter_text_prompt"),
+            parent=self
+        )
         if not text:
             return
         events, missing = mc.text_to_events(text.replace("\\n", "\n"))
@@ -607,8 +662,13 @@ class App(tk.Tk):
         self._show_macro()
         self._select_rows(range(pos, pos + len(events)))
         if missing:
-            messagebox.showwarning("Caracteres omitidos",
-                                   "No encontré cómo escribir: " + " ".join(sorted(set(missing))))
+            messagebox.showwarning(
+                tr("dialog.skipped_characters"),
+                tr(
+                    "dialog.skipped_characters_message",
+                    characters=" ".join(sorted(set(missing)))
+                )
+            )
 
     def _toggle_record(self):
         _, m = self._current_macro()
@@ -704,9 +764,75 @@ class App(tk.Tk):
     def save_macros(self):
         if self.recording:
             self._toggle_record()
+
         empty = [m.name for m in self.macros if not m.events]
+
         if empty:
-            messagebox.showerror("Macros vacías", "Estas macros no tienen eventos: " + ", ".join(empty))
+            messagebox.showerror(
+                tr("dialog.empty_macros"),
+                tr(
+                    "dialog.empty_macros_message",
+                    names=", ".join(empty)
+                )
+            )
+            return
+
+        def write(kb):
+            limit = kb.read_macro_limit()
+            blob = mc.encode_blob(self.macros)
+
+            if len(blob) > limit:
+                short = mc.encode_blob(self.macros, names=False)
+
+                if len(short) > limit or not messagebox.askyesno(
+                    tr("dialog.insufficient_space"),
+                    tr(
+                        "dialog.memory_without_names",
+                        used=len(blob),
+                        limit=limit,
+                        short=len(short)
+                    )
+                ):
+                    raise ValueError(
+                        tr(
+                            "dialog.memory_exceeded",
+                            used=len(blob),
+                            limit=limit
+                        )
+                    )
+
+                blob = short
+
+            kb.write_macros_blob(blob)
+
+            usage.append(
+                tr(
+                    "status.memory_used",
+                    used=len(blob),
+                    limit=limit
+                )
+            )
+
+            for p in range(device.PROFILES):
+                entries = {}
+
+                for n, idx in layout.G_KEY_INDEX.items():
+                    target = self.assign[p][n]
+
+                    entries[idx] = (
+                        layout.g_macro_entry(target)
+                        if target is not None
+                        else layout.g_default_entry(n)
+                    )
+
+                kb.write_keymap_entries(p, entries)
+
+        usage = []
+
+        if self.with_keyboard(write):
+            self.status.set(
+                tr("status.macros_saved", usage=usage[0])
+            )
             return
         def write(kb):
             limit = kb.read_macro_limit()
@@ -733,40 +859,99 @@ class App(tk.Tk):
 
         usage = []
         if self.with_keyboard(write):
-            self.status.set(f"Macros guardadas en el teclado ({usage[0]}).")
+            self.status.set(
+                tr("status.macros_saved", usage=usage[0])
+            )
 
     # --- respaldo -----------------------------------------------------------
 
     def _build_backup(self, parent):
         frame = ttk.Frame(parent, padding=16)
-        ttk.Label(frame, wraplength=700, justify="left", text=(
-            "Un respaldo guarda todo lo que hay en la memoria del teclado: efectos y colores de "
-            "los 3 perfiles, macros y asignación de teclas.\n\n"
-            f"La primera vez que abriste este programa se guardó uno automático en:\n{APP_DIR / 'respaldo-inicial.json'}"
-        )).pack(anchor="w")
+
+        self.backup_description = ttk.Label(
+            frame,
+            wraplength=700,
+            justify="left",
+            text=tr(
+                "backup.description",
+                path=APP_DIR / "respaldo-inicial.json"
+            )
+        )
+
+        self.backup_description.pack(anchor="w")
+
         row = ttk.Frame(frame)
         row.pack(anchor="w", pady=16)
-        ttk.Button(row, text="Guardar respaldo…", command=self._save_backup).pack(side="left")
-        ttk.Button(row, text="Restaurar respaldo…", command=self._restore_backup).pack(side="left", padx=8)
+
+        self._localized(
+            ttk.Button(
+                row,
+                command=self._save_backup
+            ),
+            "backup.save_button"
+        ).pack(side="left")
+
+        self._localized(
+            ttk.Button(
+                row,
+                command=self._restore_backup
+            ),
+            "backup.restore_button"
+        ).pack(side="left", padx=8)
+
         return frame
 
     def _save_backup(self):
-        path = filedialog.asksaveasfilename(parent=self, defaultextension=".json",
-                                            initialdir=APP_DIR, initialfile="respaldo-yama.json",
-                                            filetypes=[("Respaldo", "*.json")])
+        path = filedialog.asksaveasfilename(
+            parent=self,
+            title=tr("backup.save_title"),
+            defaultextension=".json",
+            initialdir=APP_DIR,
+            initialfile="respaldo-yama.json",
+            filetypes=[
+                (tr("backup.file_type"), "*.json")
+            ]
+        )
+
         if not path:
             return
+
         data = self.with_keyboard(lambda kb: kb.dump())
+
         if data:
-            Path(path).write_text(json.dumps(data, indent=1), encoding="utf-8")
-            self.status.set(f"Respaldo guardado en {path}")
+            Path(path).write_text(
+                json.dumps(data, indent=1),
+                encoding="utf-8"
+            )
+
+            self.status.set(
+                tr("backup.saved", path=path)
+            )
 
     def _restore_backup(self):
-        path = filedialog.askopenfilename(parent=self, initialdir=APP_DIR, filetypes=[("Respaldo", "*.json")])
-        if not path or not messagebox.askyesno("Restaurar", "Esto reemplaza todo lo que tiene el teclado. ¿Seguir?"):
+        path = filedialog.askopenfilename(
+            parent=self,
+            title=tr("backup.open_title"),
+            initialdir=APP_DIR,
+            filetypes=[
+                (tr("backup.file_type"), "*.json")
+            ]
+        )
+
+        if not path or not messagebox.askyesno(
+            tr("backup.restore"),
+            tr("backup.restore_confirm")
+        ):
             return
-        data = json.loads(Path(path).read_text(encoding="utf-8"))
-        if self.with_keyboard(lambda kb: kb.restore(data), "Respaldo restaurado."):
+
+        data = json.loads(
+            Path(path).read_text(encoding="utf-8")
+        )
+
+        if self.with_keyboard(
+            lambda kb: kb.restore(data),
+            tr("backup.restored")
+        ):
             self.load_all()
 
 

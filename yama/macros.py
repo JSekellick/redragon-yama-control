@@ -20,6 +20,7 @@ import struct
 import sys
 import unicodedata
 from dataclasses import dataclass, field
+from .i18n import get_language
 
 TYPE_KEY = 2
 
@@ -47,6 +48,33 @@ HID_NAMES = {
     0x57: "Num +", 0x58: "Num Intro",
     **{0x59 + i: f"Num {i + 1}" for i in range(9)},
     0x62: "Num 0", 0x63: "Num .", 0x64: "< >", 0x65: "Menú",
+}
+
+# English names for non-character keys.
+# Physical keyboard symbols are handled separately.
+
+HID_NAMES_EN = {
+    0x2A: "Backspace",
+    0x2C: "Space",
+    0x39: "Caps Lock",
+    0x46: "Print Screen",
+    0x47: "Scroll Lock",
+    0x48: "Pause",
+    0x4A: "Home",
+    0x4B: "Page Up",
+    0x4C: "Delete",
+    0x4D: "End",
+    0x4E: "Page Down",
+    0x53: "Num Lock",
+    0x58: "Num Enter",
+    0x65: "Menu",
+}
+
+MOD_NAMES_EN = {
+    **MOD_NAMES,
+    MOD_RCTRL: "Right Ctrl",
+    MOD_RSHIFT: "Right Shift",
+    MOD_RWIN: "Right Win",
 }
 
 # Código de escaneo (set 1) → código HID. Las teclas extendidas llevan 0xE000.
@@ -86,11 +114,35 @@ class Event:
     raw_b2: int | None = None  # para eventos que no son de teclado (se conservan tal cual)
 
     def label(self) -> str:
+        """Return a localized display name for this event."""
+
+        english = get_language() == "en"
+
         if self.raw_kind != TYPE_KEY:
+            if english:
+                return f"(event type {self.raw_kind}, unedited)"
             return f"(evento tipo {self.raw_kind}, sin editar)"
+
         if self.is_modifier:
-            return MOD_NAMES.get(self.code, f"Mod 0x{self.code:02X}")
-        return HID_NAMES.get(self.code, f"Tecla 0x{self.code:02X}")
+            names = MOD_NAMES_EN if english else MOD_NAMES
+            return names.get(
+                self.code,
+                f"Mod 0x{self.code:02X}"
+            )
+
+        if english:
+            return HID_NAMES_EN.get(
+                self.code,
+                HID_NAMES.get(
+                    self.code,
+                    f"Key 0x{self.code:02X}"
+                )
+            )
+
+        return HID_NAMES.get(
+            self.code,
+            f"Tecla 0x{self.code:02X}"
+        )
 
 
 @dataclass

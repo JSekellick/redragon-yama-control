@@ -15,6 +15,14 @@ All notable changes to YamaControl will be documented here.
 - Translated G1–G12 assignment headings.
 - Translated Factory Default options.
 - Bilingual recording controls and instructions.
+- Bilingual macro key names.
+- Localized confirmation dialogs and status messages.
+- Fully localized backup interface.
+- Bilingual lighting controls and painting tools.
+- Translated all 19 lighting effects.
+- Localized effect descriptions and direction options.
+- Localized device and protocol error messages.
+- Automated internationalization tests.
 
 ### Changed
 - Macro assignments now use dropdown indices instead
