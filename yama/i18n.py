@@ -25,6 +25,39 @@ TRANSLATIONS = {
         "settings.layout": "Keyboard layout",
         "settings.portable": "Portable mode",
         "app.language": "Language:",
+                # Macro editor
+        "macro.saved": "Saved Macros",
+        "macro.new": "New",
+        "macro.delete": "Delete",
+        "macro.name": "Name",
+        "macro.repeat": "Repeat",
+        "macro.action": "Action",
+        "macro.key": "Key",
+        "macro.delay": "Delay (ms)",
+        "macro.record": "● Record",
+        "macro.stop": "■ Stop",
+        "macro.enter_text": "Enter Text…",
+        "macro.change_key": "Change Key",
+        "macro.change_delay": "Change Delay",
+        "macro.delete_key": "Delete Key",
+        "macro.clear": "Clear",
+        "macro.real_timing": "Record actual timing",
+        "macro.factory": "Factory Default",
+        "macro.save": "Save Macros to Keyboard",
+        "macro.press": "Press",
+        "macro.release": "Release",
+        "macro.g_keys": "G Keys",
+        "macro.profile_keys": "G Keys for Profile P{profile}",
+        "macro.memory": "Macro memory: {used} of {limit} bytes ({percent}%)",
+        "macro.edit_hint": (
+            "Double-click Key or Delay to edit. Record and Enter Text "
+            "insert after the selected event (at the end if none is selected)."
+        ),
+        "macro.assignment_hint": (
+            "Factory Default preserves the G key's original behavior: "
+            "it plays macros recorded using the keyboard's Rec key. "
+            "Assignments are profile-specific (P1, P2, P3)."
+        ),
     },
     "es": {
         "app.title": "Redragon Yama — control",
@@ -38,6 +71,40 @@ TRANSLATIONS = {
         "settings.layout": "Distribución del teclado",
         "settings.portable": "Modo portátil",
         "app.language": "Idioma:",
+                # Macro editor
+        "macro.saved": "Macros guardadas",
+        "macro.new": "Nueva",
+        "macro.delete": "Borrar",
+        "macro.name": "Nombre",
+        "macro.repeat": "Repetir",
+        "macro.action": "Acción",
+        "macro.key": "Tecla",
+        "macro.delay": "Espera (ms)",
+        "macro.record": "● Grabar",
+        "macro.stop": "■ Detener",
+        "macro.enter_text": "Escribir texto…",
+        "macro.change_key": "Cambiar tecla",
+        "macro.change_delay": "Cambiar espera",
+        "macro.delete_key": "Borrar tecla",
+        "macro.clear": "Vaciar",
+        "macro.real_timing": "Grabar tiempos reales",
+        "macro.factory": "De fábrica",
+        "macro.save": "Guardar macros en el teclado",
+        "macro.press": "Presiona",
+        "macro.release": "Suelta",
+        "macro.g_keys": "Teclas G",
+        "macro.profile_keys": "Teclas G del perfil P{profile}",
+        "macro.memory": "Memoria de macros: {used} de {limit} bytes ({percent}%)",
+        "macro.edit_hint": (
+            "Doble clic en Tecla o Espera para corregir. Grabar y "
+            "Escribir texto insertan después del evento seleccionado "
+            "(sin selección, al final)."
+        ),
+        "macro.assignment_hint": (
+            "«De fábrica» deja la G como viene: reproduce lo que "
+            "grabes con la tecla Rec del teclado. Las asignaciones "
+            "son por perfil (P1, P2, P3)."
+        ),
     },
 }
 

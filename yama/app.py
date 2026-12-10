@@ -14,7 +14,6 @@ from .theme import APP_DIR, BG, FG, PANEL
 from .i18n import tr, set_language, get_language, SUPPORTED_LANGUAGES
 from .settings import get_setting, set_setting
 
-FACTORY = "De Fabrica"
 # With a 0 delay, the keyboard skips the event (e.g., Shift doesn't get applied).
 MIN_DELAY_MS = 10
 
@@ -34,6 +33,7 @@ class App(tk.Tk):
         self.configure(bg=BG)
         self.resizable(False, False)
         self._style()
+        self._translated_widgets: list[tuple[tk.Widget, str]] = []
 
         self.profile = tk.IntVar(value=0)
         self.lighting = [None] * device.PROFILES
@@ -118,6 +118,12 @@ class App(tk.Tk):
 
         self._refresh_language()
 
+    def _localized(self, widget, key: str):
+        """Register a widget for automatic language updates."""
+        widget.configure(text=tr(key))
+        self._translated_widgets.append((widget, key))
+        return widget
+
     def _refresh_language(self):
         """Refresh translated interface elements."""
         self.title(tr("app.title"))
@@ -137,6 +143,34 @@ class App(tk.Tk):
         self.nb.tab(0, text=tr("tab.lighting"))
         self.nb.tab(1, text=tr("tab.macros"))
         self.nb.tab(2, text=tr("tab.backup"))
+        for widget, key in self._translated_widgets:
+            if widget.winfo_exists():
+                widget.configure(text=tr(key))
+        self.events_view.heading("acc", text=tr("macro.action"))
+        self.events_view.heading("tecla", text=tr("macro.key"))
+        self.events_view.heading("espera", text=tr("macro.delay"))
+        for row in self.events_view.get_children():
+            values = list(self.events_view.item(row, "values"))
+
+            if values[0] in ("Presiona", "Press"):
+                values[0] = tr("macro.press")
+            elif values[0] in ("Suelta", "Release"):
+                values[0] = tr("macro.release")
+
+            self.events_view.item(row, values=values)
+
+        used = len(mc.encode_blob(self.macros))
+
+        self.memory_label.configure(
+            text=tr(
+                "macro.memory",
+                used=used,
+                limit=self.macro_limit,
+                percent=used * 100 // self.macro_limit
+            )
+        )
+
+        self._show_assignments()
 
     def _style(self):
         style = ttk.Style(self)
@@ -219,7 +253,9 @@ class App(tk.Tk):
 
         left = ttk.Frame(frame)
         left.grid(row=0, column=0, sticky="ns", padx=(0, 12))
-        ttk.Label(left, text="Macros guardadas").pack(anchor="w")
+        self._localized(
+            ttk.Label(left), "macro.saved"
+        ).pack(anchor="w")
         self.macro_list = tk.Listbox(left, height=14, width=24, bg="#232428", fg=FG,
                                      selectbackground="#c62828", exportselection=False,
                                      highlightthickness=0, borderwidth=0)
@@ -227,26 +263,41 @@ class App(tk.Tk):
         self.macro_list.bind("<<ListboxSelect>>", lambda e: self._show_macro())
         row = ttk.Frame(left)
         row.pack(fill="x", pady=4)
-        ttk.Button(row, text="Nueva", command=self._new_macro).pack(side="left")
-        ttk.Button(row, text="Borrar", command=self._delete_macro).pack(side="left", padx=4)
+        self._localized(
+            ttk.Button(row, command=self._new_macro),
+            "macro.new"
+        ).pack(side="left")
+
+        self._localized(
+            ttk.Button(row, command=self._delete_macro),
+            "macro.delete"
+        ).pack(side="left", padx=4)
 
         mid = ttk.Frame(frame)
         mid.grid(row=0, column=1, sticky="nsew")
         head = ttk.Frame(mid)
         head.pack(fill="x")
-        ttk.Label(head, text="Nombre").pack(side="left")
+        self._localized(
+            ttk.Label(head), "macro.name"
+        ).pack(side="left")
         self.name_var = tk.StringVar()
         name_entry = ttk.Entry(head, textvariable=self.name_var, width=22)
         name_entry.pack(side="left", padx=6)
         name_entry.bind("<KeyRelease>", lambda e: self._rename_macro())
-        ttk.Label(head, text="Repetir").pack(side="left", padx=(10, 0))
+        self._localized(
+            ttk.Label(head), "macro.repeat"
+        ).pack(side="left", padx=(10, 0))
         self.repeat_var = tk.IntVar(value=1)
         ttk.Spinbox(head, from_=1, to=255, width=5, textvariable=self.repeat_var,
                     command=self._set_repeat).pack(side="left", padx=6)
 
         self.events_view = ttk.Treeview(mid, columns=("acc", "tecla", "espera"), show="headings", height=13)
-        for col, title, width in (("acc", "Acción", 90), ("tecla", "Tecla", 140), ("espera", "Espera (ms)", 90)):
-            self.events_view.heading(col, text=title)
+        for col, key, width in (
+            ("acc", "macro.action", 90),
+            ("tecla", "macro.key", 140),
+            ("espera", "macro.delay", 90),
+        ):
+            self.events_view.heading(col, text=tr(key))
             self.events_view.column(col, width=width, anchor="w")
         self.events_view.pack(fill="both", expand=True, pady=6)
         self.events_view.bind("<Double-1>", self._on_double_click)
@@ -255,16 +306,39 @@ class App(tk.Tk):
         tools.pack(fill="x")
         self.rec_button = ttk.Button(tools, text="● Grabar", command=self._toggle_record)
         self.rec_button.pack(side="left")
-        ttk.Button(tools, text="Escribir texto…", command=self._from_text).pack(side="left", padx=4)
-        ttk.Button(tools, text="Cambiar tecla", command=self._edit_key).pack(side="left")
-        ttk.Button(tools, text="Cambiar espera", command=self._edit_delay).pack(side="left", padx=4)
-        ttk.Button(tools, text="Borrar tecla", command=self._delete_event).pack(side="left")
-        ttk.Button(tools, text="Vaciar", command=self._clear_events).pack(side="left", padx=4)
+        self._localized(
+            ttk.Button(tools, command=self._from_text),
+            "macro.enter_text"
+        ).pack(side="left", padx=4)
+
+        self._localized(
+            ttk.Button(tools, command=self._edit_key),
+            "macro.change_key"
+        ).pack(side="left")
+
+        self._localized(
+            ttk.Button(tools, command=self._edit_delay),
+            "macro.change_delay"
+        ).pack(side="left", padx=4)
+
+        self._localized(
+            ttk.Button(tools, command=self._delete_event),
+            "macro.delete_key"
+        ).pack(side="left")
+
+        self._localized(
+            ttk.Button(tools, command=self._clear_events),
+            "macro.clear"
+        ).pack(side="left", padx=4)
         self.real_timing = tk.BooleanVar(value=False)
-        ttk.Checkbutton(tools, text="Grabar tiempos reales", variable=self.real_timing).pack(side="left", padx=6)
-        ttk.Label(mid, foreground="#a0a0a0", text=(
-            "Doble clic en Tecla o Espera para corregir. Grabar y Escribir texto insertan después del "
-            "evento seleccionado (sin selección, al final).")).pack(anchor="w", pady=(6, 0))
+        self._localized(
+            ttk.Checkbutton(tools, variable=self.real_timing),
+            "macro.real_timing"
+        ).pack(side="left", padx=6)
+        self._localized(
+            ttk.Label(mid, foreground="#a0a0a0"),
+            "macro.edit_hint"
+        ).pack(anchor="w", pady=(6, 0))
         self.memory_label = ttk.Label(mid, text="")
         self.memory_label.pack(anchor="w", pady=(2, 0))
         self.rec_hint = ttk.Label(mid, text="", foreground="#ff8a80")
@@ -276,7 +350,10 @@ class App(tk.Tk):
 
         right = ttk.Frame(frame)
         right.grid(row=0, column=2, sticky="n", padx=(12, 0))
-        self.assign_title = ttk.Label(right, text="Teclas G")
+        self.assign_title = ttk.Label(
+            right,
+            text=tr("macro.g_keys")
+        )
         self.assign_title.grid(row=0, column=0, columnspan=6, sticky="w", pady=(0, 6))
         self.g_boxes = {}
         for n in range(1, 13):
@@ -286,12 +363,21 @@ class App(tk.Tk):
             box.grid(row=r + 1, column=c, padx=2, pady=(0, 8))
             box.bind("<<ComboboxSelected>>", lambda e, n=n: self._set_assignment(n))
             self.g_boxes[n] = box
-        ttk.Label(right, wraplength=560, justify="left",
-                  text="«De fábrica» deja la G como viene: reproduce lo que grabes con la tecla Rec "
-                       "del teclado. Las asignaciones son por perfil (P1, P2, P3).").grid(
-            row=5, column=0, columnspan=6, sticky="w", pady=(4, 12))
-        ttk.Button(right, text="Guardar macros en el teclado", style="Accent.TButton",
-                   command=self.save_macros).grid(row=6, column=0, columnspan=6, sticky="e")
+        self._localized(
+            ttk.Label(right, wraplength=560, justify="left"),
+            "macro.assignment_hint"
+        ).grid(
+            row=5, column=0, columnspan=6,
+            sticky="w", pady=(4, 12)
+        )
+        self._localized(
+            ttk.Button(
+                right,
+                style="Accent.TButton",
+                command=self.save_macros
+            ),
+            "macro.save"
+        ).grid(row=6, column=0, columnspan=6, sticky="e")
         return frame
 
     def _current_macro(self):
@@ -311,18 +397,37 @@ class App(tk.Tk):
     def _show_macro(self):
         _, m = self._current_macro()
         self.events_view.delete(*self.events_view.get_children())
+
         used = len(mc.encode_blob(self.macros))
+
         self.memory_label.configure(
-            text=f"Memoria de macros: {used} de {self.macro_limit} bytes ({used * 100 // self.macro_limit}%)",
-            foreground="#ff8a80" if used > self.macro_limit else FG)
+            text=tr(
+                "macro.memory",
+                used=used,
+                limit=self.macro_limit,
+                percent=used * 100 // self.macro_limit
+            ),
+            foreground="#ff8a80" if used > self.macro_limit else FG
+        )
+
         if not m:
             self.name_var.set("")
             return
+
         self.name_var.set(m.name)
         self.repeat_var.set(m.repeat)
+
         for i, ev in enumerate(m.events):
-            self.events_view.insert("", "end", iid=str(i),
-                                    values=("Presiona" if ev.down else "Suelta", ev.label(), ev.delay_ms))
+            self.events_view.insert(
+                "",
+                "end",
+                iid=str(i),
+                values=(
+                    tr("macro.press") if ev.down else tr("macro.release"),
+                    ev.label(),
+                    ev.delay_ms
+                )
+            )
 
     def _new_macro(self):
         names = {m.name for m in self.macros}
@@ -541,16 +646,34 @@ class App(tk.Tk):
 
     def _show_assignments(self):
         p = self.profile.get()
-        self.assign_title.configure(text=f"Teclas G del perfil P{p + 1}")
-        values = [FACTORY] + [f"{i + 1}. {m.name}" for i, m in enumerate(self.macros)]
+        self.assign_title.configure(
+            text=tr(
+                "macro.profile_keys",
+                profile=self.profile.get() + 1
+            )
+        )
+        values = [tr("macro.factory")] + [
+            f"{i + 1}. {m.name}"
+            for i, m in enumerate(self.macros)
+        ]
         for n, box in self.g_boxes.items():
             box.configure(values=values)
             idx = self.assign[p][n]
-            box.set(values[idx + 1] if idx is not None and idx < len(self.macros) else FACTORY)
+            box.current(
+                idx + 1
+                if idx is not None and 0 <= idx < len(self.macros)
+                else 0
+            )
 
     def _set_assignment(self, n):
-        value = self.g_boxes[n].get()
-        self.assign[self.profile.get()][n] = None if value == FACTORY else int(value.split(".")[0]) - 1
+        selected = self.g_boxes[n].current()
+
+        if selected < 0:
+            return
+
+        self.assign[self.profile.get()][n] = (
+            None if selected == 0 else selected - 1
+        )
 
     def save_macros(self):
         if self.recording:
