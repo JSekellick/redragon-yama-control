@@ -24,6 +24,7 @@ import contextlib
 import hid
 
 from .i18n import tr
+from .macros import decode_blob
 
 VID, PID = 0x320F, 0x5000
 USAGE_PAGE = 0xFF1C
@@ -134,6 +135,8 @@ class Yama:
         for off in range(0, total, CHUNK):
             n = min(CHUNK, total - off)
             resp = self._xfer(cmd, n, base + off)
+            if len(resp) < 8 + n:
+                raise ProtocolError(tr("device.short_response", cmd=cmd))
             out += resp[8:8 + n]
         return bytes(out)
 
@@ -193,6 +196,8 @@ class Yama:
 
     def read_macro_limit(self) -> int:
         caps = self._xfer(CMD_READ_CAPABILITIES, 0x2C)[8:8 + 0x2C]
+        if len(caps) < 12:
+            raise ProtocolError(tr("device.short_response", cmd=CMD_READ_CAPABILITIES))
         return caps[11] * 128 or MACRO_AREA_LIMIT
 
     def read_macros_blob(self) -> bytes:
@@ -201,8 +206,10 @@ class Yama:
             return b""
         total = int.from_bytes(head[2:4], "little")
         if not 0x10 <= total <= self.read_macro_limit():
-            return b""
-        return self._read(CMD_READ_MACROS, total)
+            raise ValueError(tr("device.invalid_macros"))
+        blob = self._read(CMD_READ_MACROS, total)
+        decode_blob(blob)
+        return blob
 
     def write_macros_blob(self, blob: bytes):
         limit = self.read_macro_limit()
@@ -225,12 +232,44 @@ class Yama:
         }
 
     def restore(self, data: dict):
-        if data.get("format") != "yama-control/1":
+        config, keymaps, colors, macros = validate_backup(data)
+        if macros and len(macros) > self.read_macro_limit():
             raise ValueError(tr("device.invalid_backup"))
-        self._write(CMD_WRITE_CONFIG, bytes.fromhex(data["config"]))
-        for p, km in enumerate(data["keymaps"]):
-            self._write(CMD_WRITE_KEYMAP, bytes.fromhex(km), p * KEYMAP_STRIDE)
-        for p, cols in enumerate(data["colors"]):
-            self._write(CMD_WRITE_COLORS, bytes.fromhex(cols), p * COLORS_STRIDE)
-        if data["macros"]:
-            self.write_macros_blob(bytes.fromhex(data["macros"]))
+        self._write(CMD_WRITE_CONFIG, config)
+        for p, km in enumerate(keymaps):
+            self._write(CMD_WRITE_KEYMAP, km, p * KEYMAP_STRIDE)
+        for p, cols in enumerate(colors):
+            self._write(CMD_WRITE_COLORS, cols, p * COLORS_STRIDE)
+        if macros:
+            self.write_macros_blob(macros)
+
+
+def validate_backup(data):
+    """Decode and validate every field before the first configuration write."""
+    def field(value, size=None):
+        if not isinstance(value, str):
+            raise ValueError(tr("device.invalid_backup"))
+        raw = bytes.fromhex(value)
+        if size is not None and len(raw) != size:
+            raise ValueError(tr("device.invalid_backup"))
+        return raw
+
+    def profiles(value, size):
+        if not isinstance(value, list) or len(value) != PROFILES:
+            raise ValueError(tr("device.invalid_backup"))
+        return [field(item, size) for item in value]
+
+    try:
+        if not isinstance(data, dict) or data.get("format") != "yama-control/1":
+            raise ValueError()
+        config = field(data["config"], CONFIG_STRIDE * PROFILES)
+        keymaps = profiles(data["keymaps"], KEYMAP_SIZE)
+        colors = profiles(data["colors"], COLORS_SIZE)
+        macros = field(data["macros"])
+        if macros:
+            decode_blob(macros)
+            if int.from_bytes(macros[2:4], "little") != len(macros):
+                raise ValueError()
+        return config, keymaps, colors, macros
+    except (KeyError, TypeError, ValueError) as exc:
+        raise ValueError(tr("device.invalid_backup")) from exc

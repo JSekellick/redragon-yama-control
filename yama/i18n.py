@@ -14,6 +14,8 @@ _language = DEFAULT_LANGUAGE
 
 TRANSLATIONS = {
     "en": {
+        "device.invalid_macros": "Invalid or incomplete macro data.",
+        "device.short_response": "Incomplete keyboard response to command 0x{cmd:02X}.",
         "app.title": "Redragon Yama — Control",
         "app.profile": "Profile:",
         "app.read_keyboard": "Read from keyboard",
@@ -230,6 +232,8 @@ TRANSLATIONS = {
         "lighting.ansi_mapping_note": "ANSI mapping: reference keys tested; remaining positions inferred.",
     },
     "es": {
+        "device.invalid_macros": "Datos de macros inválidos o incompletos.",
+        "device.short_response": "Respuesta incompleta del teclado al comando 0x{cmd:02X}.",
         "app.title": "Redragon Yama — control",
         "app.profile": "Perfil:",
         "app.read_keyboard": "Leer del teclado",

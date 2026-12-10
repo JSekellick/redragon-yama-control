@@ -4,6 +4,8 @@
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 
 from .theme import APP_DIR
 
@@ -38,10 +40,17 @@ def save_settings(settings: dict) -> None:
     """Save application settings to disk."""
     APP_DIR.mkdir(parents=True, exist_ok=True)
 
-    SETTINGS_FILE.write_text(
-        json.dumps(settings, indent=4, ensure_ascii=False),
-        encoding="utf-8"
-    )
+    temporary = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=SETTINGS_FILE.parent,
+                                         delete=False) as stream:
+            temporary = stream.name
+            json.dump(settings, stream, indent=4, ensure_ascii=False)
+        os.replace(temporary, SETTINGS_FILE)
+    finally:
+        if temporary is not None and os.path.exists(temporary):
+            os.unlink(temporary)
+
 
 
 def get_setting(key: str, default=None):

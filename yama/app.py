@@ -266,12 +266,15 @@ class App(tk.Tk):
         return result if result is not None else True
 
     def _startup(self):
-        APP_DIR.mkdir(parents=True, exist_ok=True)
-        first = APP_DIR / "respaldo-inicial.json"
-        if not first.exists():
-            data = self.with_keyboard(lambda kb: kb.dump())
-            if data:
-                first.write_text(json.dumps(data, indent=1), encoding="utf-8")
+        try:
+            APP_DIR.mkdir(parents=True, exist_ok=True)
+            first = APP_DIR / "respaldo-inicial.json"
+            if not first.exists():
+                data = self.with_keyboard(lambda kb: kb.dump())
+                if data:
+                    first.write_text(json.dumps(data, indent=1), encoding="utf-8")
+        except OSError as exc:
+            messagebox.showerror(tr("dialog.error"), str(exc))
         self.load_all()
 
     def load_all(self):
@@ -919,10 +922,11 @@ class App(tk.Tk):
         data = self.with_keyboard(lambda kb: kb.dump())
 
         if data:
-            Path(path).write_text(
-                json.dumps(data, indent=1),
-                encoding="utf-8"
-            )
+            try:
+                Path(path).write_text(json.dumps(data, indent=1), encoding="utf-8")
+            except OSError as exc:
+                messagebox.showerror(tr("dialog.error"), str(exc))
+                return
 
             self.status.set(
                 tr("backup.saved", path=path)
@@ -944,9 +948,12 @@ class App(tk.Tk):
         ):
             return
 
-        data = json.loads(
-            Path(path).read_text(encoding="utf-8")
-        )
+        try:
+            data = json.loads(Path(path).read_text(encoding="utf-8"))
+            device.validate_backup(data)
+        except (OSError, ValueError) as exc:
+            messagebox.showerror(tr("dialog.error"), str(exc))
+            return
 
         if self.with_keyboard(
             lambda kb: kb.restore(data),

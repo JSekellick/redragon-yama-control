@@ -20,7 +20,7 @@ import struct
 import sys
 import unicodedata
 from dataclasses import dataclass, field
-from .i18n import get_language
+from .i18n import get_language, tr
 from .layout import get_layout
 
 TYPE_KEY = 2
@@ -199,14 +199,24 @@ def encode_blob(macros: list[Macro], names: bool = True) -> bytes:
 
 
 def decode_blob(blob: bytes) -> list[Macro]:
-    if len(blob) < 0x10 or blob[:2] != b"\xaa\x55":
+    if not blob:
         return []
+    if len(blob) < 0x10 or blob[:2] != b"\xaa\x55":
+        raise ValueError(tr("device.invalid_macros"))
     _, total, count, has_names = struct.unpack_from("<HHHH", blob, 0)
+    if total < 16 + 2 * count or total > len(blob):
+        raise ValueError(tr("device.invalid_macros"))
     macros = []
+    previous_end = 16 + 2 * count
     for i in range(count):
         (off,) = struct.unpack_from("<H", blob, 0x10 + 2 * i)
+        if off < previous_end or off + 4 > total:
+            raise ValueError(tr("device.invalid_macros"))
         n_events, repeat, name_len = struct.unpack_from("<HBB", blob, off)
         pos = off + 4
+        previous_end = pos + 4 * n_events + (2 * name_len if has_names else 0)
+        if previous_end > total:
+            raise ValueError(tr("device.invalid_macros"))
         events = [_decode_event(blob[pos + 4 * k:pos + 4 * k + 4]) for k in range(n_events)]
         pos += 4 * n_events
         name = blob[pos:pos + 2 * name_len].decode("utf-16-le", "replace") if has_names else ""
