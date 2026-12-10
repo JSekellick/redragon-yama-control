@@ -58,6 +58,12 @@ TRANSLATIONS = {
             "it plays macros recorded using the keyboard's Rec key. "
             "Assignments are profile-specific (P1, P2, P3)."
         ),
+        "macro.record_end": "at the end",
+        "macro.record_after": "after event {event}",
+        "macro.record_hint": (
+            "Recording ({where}): press the keys "
+            "(the Windows key opens the Start menu)."
+        ),
     },
     "es": {
         "app.title": "Redragon Yama — control",
@@ -104,6 +110,12 @@ TRANSLATIONS = {
             "«De fábrica» deja la G como viene: reproduce lo que "
             "grabes con la tecla Rec del teclado. Las asignaciones "
             "son por perfil (P1, P2, P3)."
+        ),
+        "macro.record_end": "al final",
+        "macro.record_after": "después del evento {event}",
+        "macro.record_hint": (
+            "Grabando ({where}): presiona las teclas "
+            "(la tecla Windows abre el menú Inicio)."
         ),
     },
 }

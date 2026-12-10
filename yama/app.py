@@ -171,6 +171,14 @@ class App(tk.Tk):
         )
 
         self._show_assignments()
+        
+        self.rec_button.configure(
+            text=tr(
+                "macro.stop"
+                if self.recording
+                else "macro.record"
+            )
+        )
 
     def _style(self):
         style = ttk.Style(self)
@@ -304,7 +312,11 @@ class App(tk.Tk):
 
         tools = ttk.Frame(mid)
         tools.pack(fill="x")
-        self.rec_button = ttk.Button(tools, text="● Grabar", command=self._toggle_record)
+        self.rec_button = ttk.Button(
+            tools,
+            text=tr("macro.record"),
+            command=self._toggle_record
+        )
         self.rec_button.pack(side="left")
         self._localized(
             ttk.Button(tools, command=self._from_text),
@@ -608,13 +620,27 @@ class App(tk.Tk):
         if self.recording:
             _, m = self._current_macro()
             self._insert_at = self._insert_position(m)
-            where = "al final" if self._insert_at == len(m.events) else f"después del evento {self._insert_at}"
-            self.rec_button.configure(text="■ Detener")
-            self.rec_hint.configure(text=f"Grabando ({where}): presiona las teclas "
-                                         "(la tecla Windows abre el menú Inicio).")
+            where = (
+                tr("macro.record_end")
+                if self._insert_at == len(m.events)
+                else tr(
+                    "macro.record_after",
+                    event=self._insert_at
+                )
+            )
+
+            self.rec_button.configure(
+                text=tr("macro.stop")
+            )
+
+            self.rec_hint.configure(
+                text=tr("macro.record_hint", where=where)
+            )
             self.rec_sink.focus_set()
         else:
-            self.rec_button.configure(text="● Grabar")
+            self.rec_button.configure(
+                text=tr("macro.record")
+            )
             self.rec_hint.configure(text="")
             self.focus_set()
 
