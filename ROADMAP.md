@@ -1,81 +1,56 @@
-
 # YamaControl Development Roadmap
 
 ## Phase 1: Development Environment
-
-- [x] Configure Python and virtual environment
-- [x] Configure Git and VS Code
-- [x] Fork original GitHub repository
-- [x] Preserve original commit history
-- [x] Establish development branch
-- [x] Verify hardware compatibility
-- [x] Establish automated test baseline
+- [x] Python, virtual environment, Git and VS Code
+- [x] Fork, preserve history and development branch
+- [x] Hardware verification and baseline automated tests
 
 ## Phase 2: Internationalization
-
-- [x] English and Spanish translation engine
-- [x] Live language selection
-- [x] Persistent language preferences
-- [x] Main window translation
-- [x] Reusable widget localization
-- [x] Macro editor static controls
-- [x] Macro editor dynamic controls
-- [x] Language-independent macro assignments
-- [x] Recording controls
-- [ ] Individual key name translation
-- [ ] Macro editor dialogs and messages
-- [ ] Lighting interface translation
-- [ ] Lighting effect name translation
-- [ ] Backup interface translation
-- [ ] Complete internationalization tests
+- [x] English/Spanish engine, live selection and persistent preferences
+- [x] Main window, macro controls, key names, dialogs and recording controls
+- [x] Lighting effects, backup interface and device errors
+- [x] Internationalization regression tests
 
 ## Phase 3: Keyboard Layouts
-
-- [ ] Preserve Latin American ISO layout
-- [ ] Implement US English ANSI layout
-- [ ] Independent keyboard layout selector
-- [ ] Persistent keyboard layout preferences
-- [ ] Verify physical key geometry
-- [ ] Verify RGB LED mappings
-- [ ] Verify macro key labels
-- [ ] Test layout-specific punctuation
+- [x] Preserve Latin American ISO layout
+- [x] US ANSI visualization and independent persistent selector
+- [x] Layout-aware macro labels and punctuation mapping
+- [x] Check 22 ANSI LED positions on hardware (two unused)
+- [ ] Independently verify remaining inferred LED positions
 
 ## Phase 4: Application Enhancements
-
-- [ ] Review Pylance diagnostics
-- [ ] Improve error handling
-- [ ] Expand automated tests
-- [ ] Modernize graphical interface
-- [ ] Add shortcut presets
-- [ ] Add individual macro import/export
-- [ ] Improve keyboard visualization
+- [x] Resolve reported Pylance diagnostics
+- [x] Improve error handling and data protection
+- [x] Expand automated tests to 44 passing tests
+- [ ] Shortcut presets and individual macro import/export (post-release)
+- [ ] Improve visualization and interface (post-release)
 
 ## Phase 5: Portability
-
-- [ ] Portable application storage
-- [ ] Portable settings and backups
-- [ ] Standalone Windows executable
-- [ ] Application icon
-- [ ] Test without Python installed
+- [x] Portable storage, settings and backups
+- [x] Standalone Windows x64 executable and application icon
+- [x] Bilingual first-run setup
+- [x] Version metadata, build script, ZIP and checksum
+- [ ] Integrate custom icon into application window
+- [ ] Test on Windows without Python installed
 - [ ] Test from removable storage
 
 ## Phase 6: Public Release
-
-- [ ] English README
-- [ ] Spanish README
-- [ ] Developer documentation
-- [ ] Contributor guidelines
+- [x] English and Spanish README drafts and developer documentation
+- [x] 44 automated regression tests passed
+- [x] Local portable ZIP built
+- [ ] Review final documentation and contributor guidance
 - [ ] Updated screenshots
-- [ ] Final regression testing
-- [ ] GitHub release
-- [ ] Portable ZIP distribution
-- [ ] Pull request to original developer
+- [ ] Verify final clean package and third-party license notices
+- [ ] Merge development branch and publish release candidate
+- [ ] Final hardware and clean Windows testing
+- [ ] Publish v1.0.0
+- [ ] Offer pull request to original developer
 
 ## Phase 7: Next-Generation User Interface (Post-Release)
 
 - [ ] Evaluate modern graphical interface frameworks
 - [ ] Establish application design system
-- [ ] Create custom application branding and icons
+- [x] Create custom application branding and icons (initial branding)
 - [ ] Modern navigation sidebar
 - [ ] Light and dark themes
 - [ ] Custom accent colors
@@ -122,15 +97,15 @@
 - [ ] Restore entire keymap to factory defaults
 - [ ] Prevent accidental removal of essential key assignments
 
-- [ ] Assign saved macros to any supported physical key
-- [ ] Remap individual keyboard keys
-- [ ] Disable individual keys
-- [ ] Assign multimedia functions
-- [ ] Visual key assignment editor
-- [ ] Highlight customized keys
-- [ ] Display assigned macro names
-- [ ] Per-profile key assignments
-- [ ] Import and export keymaps
-- [ ] Individual key restoration
-- [ ] Essential key protection
+- [ ] Disable supported individual keys
+- [ ] Visual key assignment editor with customized key highlights and macro names
+- [ ] Per-profile key assignments and keymap import/export
 - [ ] Achieve official software feature parity
+
+## Phase 10: Advanced RGB Animation Engine
+
+- [ ] Investigate volatile RGB streaming and supported hardware commands
+- [ ] Establish safe write behavior and performance limits
+- [ ] Explore custom flowing gradients, zones, layered effects and audio-reactive lighting
+- [ ] Visual animation editor and preset import/export
+- [ ] Optional background engine if supported without unsafe persistent writes

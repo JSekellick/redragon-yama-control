@@ -1,4 +1,6 @@
-# Redragon Yama (K550RGB-1) — YamaControl
+# YamaControl v1.0.0
+
+![YamaControl](https://raw.githubusercontent.com/JSekellick/redragon-yama-control/main/assets/logo.png)
 
 **English** | [Español](README.es.md)
 
@@ -8,33 +10,27 @@ A free, open-source Windows utility for configuring RGB lighting and macros on t
 
 This project is a community-maintained fork of [aldoboomer/redragon-yama-control](https://github.com/aldoboomer/redragon-yama-control). Full credit goes to the original developer, **aldoboomer**, for reverse-engineering the keyboard protocol, creating the original application, and enabling software-based programming of the dedicated G1–G12 macro keys.
 
-This fork, maintained by [JSekellick](https://github.com/JSekellick), builds on that work to provide both English and Spanish interfaces, additional keyboard layouts, and eventually a portable Windows application. The original Spanish interface and Latin American keyboard layout will be preserved.
+This fork, maintained by [JSekellick](https://github.com/JSekellick), builds on that work to provide both English and Spanish interfaces, additional keyboard layouts, and a portable Windows application. The original Spanish interface and Latin American keyboard layout will be preserved.
 
 The original copyright and [MIT license](LICENSE) are retained. This is an independent, unofficial project and is not affiliated with, endorsed by, or supported by Redragon. Changes in this fork are not necessarily endorsed by the upstream developer.
 
-> **Development status:** English and Spanish language selection and persistent language preferences have been implemented and manually verified. Much of the macro editor has been localized. Remaining dialog translations, the backup and lighting interfaces, native US ANSI visualization, and portable packaging are still in development. The development branch is not a finished release.
+## Version 1.0.0
 
-## Language and keyboard layout support
+This version introduces a bilingual interface, independent ANSI/ISO layout selection, a standalone portable Windows build, first-run configuration and additional data protection. All 44 automated regression tests passed on the maintainer's Windows development system. The portable build has been tested on that system; independent clean-machine testing is still pending.
 
-Application language and physical keyboard layout are intended to be independently selectable. Changing the interface language does not change the keyboard's hardware key codes or Windows input layout.
-
-| Feature | Status |
+| Feature | Support |
 |---|---|
-| Spanish interface | Original language; retained |
-| English interface | Partially implemented; development ongoing |
-| Live language selection | Implemented and manually verified |
-| Persistent language preference | Implemented and manually verified |
-| Latin American Spanish (ISO) visualization | Original supported layout |
-| US English (ANSI) macro programming | Verified on the maintainer's keyboard |
-| Native US ANSI visualization and LED mapping | Planned; hardware mapping requires verification |
-| Independent keyboard layout selector | Planned |
-| Portable Windows executable | Planned |
+| English and Spanish interface | Available; live selection |
+| Latin American ISO and US ANSI visualization | Available; ANSI mapping partially verified on hardware |
+| Independent language and keyboard layout | Saved between sessions |
+| Dedicated G1–G12 macros | Available |
+| Portable Windows x64 executable | Available in release package |
 
 The original application displays a Latin American Spanish ISO keyboard, including **Ñ**, the **`< >`** key beside left Shift, and the **`}`** key beside Enter. The original developer reports that the official software displays only the US ANSI layout and cannot individually illuminate those additional keys.
 
-![Original lighting tab in Spanish](docs/iluminacion.png)
+![Original lighting tab in Spanish](https://raw.githubusercontent.com/JSekellick/redragon-yama-control/main/docs/iluminacion.png)
 
-*Screenshots show the original Spanish interface; updated bilingual screenshots will be added as development progresses.*
+*Screenshots show the original Spanish interface; current interface differs; updated screenshots are planned.*
 
 ## What it fixes
 
@@ -55,7 +51,16 @@ Additional features include:
 - Preview animated effects on screen.
 - Back up the keyboard's entire configuration memory.
 
-## Requirements
+## Quick start — portable Windows x64
+
+1. Open the [GitHub Releases page](https://github.com/JSekellick/redragon-yama-control/releases) and select the available release or release candidate.
+2. Download its portable ZIP, extract it to a writable folder, and close the official Redragon software completely.
+3. Connect your supported keyboard and run `YamaControl.exe`.
+4. On first launch, choose your interface language and physical keyboard layout. Keep the automatically created keyboard backup before making changes.
+
+Python is not required for the bundled executable. The executable is unsigned, so Windows may display a reputation or publisher warning. Verify the source and the published SHA-256 checksum before running it; do not disable security protections. Move the entire extracted folder, including `Data`, to retain settings and backups. Do not share that personal data folder.
+
+## Requirements for running from source
 
 - **Windows 10 or 11.**
 - **Python 3.10 or later.** Download from [python.org](https://www.python.org/downloads/) and select **Add python.exe to PATH** during installation. This fork is being developed using Python 3.12; compatibility of new changes with every supported Python version has not yet been verified.
@@ -72,13 +77,7 @@ Additional features include:
      cd redragon-yama-control
      ```
 
-     The default branch may still contain the original Spanish application. For the current bilingual development work, select the `feature/internationalization` branch:
-
-     ```powershell
-     git switch feature/internationalization
-     ```
-
-2. **Close the official Redragon software**, including its notification-area icon. Both applications communicate with the keyboard and can interfere with one another. If you no longer use the official software, you may uninstall it.
+     2. **Close the official Redragon software**, including its notification-area icon. Both applications communicate with the keyboard and can interfere with one another. If you no longer use the official software, you may uninstall it.
 3. Open the project folder and double-click `Yama.bat`.
    - On first launch, a console window appears while the required `hidapi` library is installed into a local `.venv` virtual environment.
    - Subsequent launches open the application directly.
@@ -97,7 +96,7 @@ Keyboard lighting and saved macros are stored **on the keyboard itself**. The ap
 
 Select the **profile (P1, P2 or P3)** you want to edit at the top of the application. Lighting and G-key assignments are configured per profile. Use the physical P1–P3 keys to change profiles on the keyboard.
 
-On the bilingual development branch, use the language selector to switch between English and Español. Some controls remain untranslated while development continues. The selected language is saved between sessions.
+Use the language selector to switch between English and Español and the layout selector to match your physical keyboard. Both preferences are saved between sessions. The Windows input layout is independent of these selections.
 
 ### Lighting
 
@@ -114,14 +113,14 @@ The lighting controls below are described in English, with original Spanish labe
 - **Animated preview:** displays an approximate animation of the effect on screen.
 - Lighting changes are not sent to the keyboard until you select **Apply to Keyboard (Aplicar al teclado)**.
 
-The keyboard's custom lighting mode is static. The firmware does not support animated individual per-key colors in this mode; animated effects use a single color or rainbow colors.
+Custom per-key lighting is static in the current implementation. Built-in effects animate independently; custom animated gradients are not currently supported. Direction is available for Short Wave, Long Wave, Color Wheel and Vertical Rainbow only.
 
 ### G1–G12 macros
 
-![Original macro tab in Spanish](docs/macros.png)
+![Original macro tab in Spanish](https://raw.githubusercontent.com/JSekellick/redragon-yama-control/main/docs/macros.png)
 
 1. Select **New (Nueva)** to create a macro and give it a name.
-2. Use **● Record (Grabar)** to capture keystrokes, then **■ Stop (Detener)**, or select **Enter Text… (Escribir texto…)** to generate events from text.
+2. Use **â— Record (Grabar)** to capture keystrokes, then **â–  Stop (Detener)**, or select **Enter Textâ€¦ (Escribir textoâ€¦)** to generate events from text.
 3. Double-click an incorrect key to replace it. **Delete Key (Borrar tecla)** removes a complete keypress. Recorded or generated events are inserted after the selected event, or at the end if none is selected.
 4. In the right-hand panel, select the G key that should execute the macro and click **Save Macros to Keyboard (Guardar macros en el teclado)**.
 
@@ -130,7 +129,7 @@ The keyboard's custom lighting mode is static. The firmware does not support ani
 
 ### Backup
 
-On first launch, the application automatically backs up the keyboard's existing configuration to:
+On first successful startup with the keyboard connected, the application attempts to back up its existing configuration if an initial backup does not exist. Portable builds store it at `Data/respaldo-inicial.json` beside the executable. Source builds use:
 
 ```text
 %APPDATA%\yama-control\respaldo-inicial.json
@@ -142,7 +141,7 @@ Use the **Backup (Respaldo)** tab to create additional backups or restore a save
 
 - **Latin American Spanish (ISO):** the original supported visualization and LED mapping.
 - **Spanish (Spain, ISO):** according to the upstream project, the physical key positions are compatible, although some on-screen labels differ, such as Ç.
-- **US English (ANSI):** the upstream project reports lighting and macro support; dedicated macro programming and onboard persistence have been manually verified on the maintainer's US keyboard. The current lighting drawing still reflects the ISO layout, including an extra `< >` key and a differently shaped Enter key. Native ANSI visualization and LED verification are planned.
+- **US English (ANSI):** the upstream project reports lighting and macro support; dedicated macro programming and onboard persistence have been manually verified on the maintainer's US keyboard. Native ANSI visualization is available. Twenty-two LED positions were checked, including two unused positions; the remaining positions are inferred from the original mapping and have not been individually verified.
 - **Text-generated macros:** use the active Windows keyboard layout. Ensure the intended Windows layout is active when generating and playing punctuation-sensitive macros.
 
 To request another layout, open a GitHub issue. Physical key positions are defined in [`yama/layout.py`](yama/layout.py).
@@ -187,9 +186,9 @@ Run the automated tests from the repository root:
 .\.venv\Scripts\python.exe -m unittest discover -s tests -v
 ```
 
-The original 12-test baseline passed before localization changes. Additional internationalization tests have been introduced; the current development changes still require final regression verification.
+All 44 automated regression tests passed on the Windows development system. Build a portable package with `powershell -ExecutionPolicy Bypass -File .\build.ps1` after installing PyInstaller in the project virtual environment. The build creates a ZIP and SHA-256 checksum in `release/`.
 
-See [DEVELOPMENT.md](DEVELOPMENT.md) for architecture and development notes, [ROADMAP.md](ROADMAP.md) for planned improvements, and [CHANGELOG.md](CHANGELOG.md) for project changes, on the development branch where these files are available.
+See [DEVELOPMENT.md](DEVELOPMENT.md) for architecture and development notes, [ROADMAP.md](ROADMAP.md) for planned improvements, and [CHANGELOG.md](CHANGELOG.md) for project changes, in the repository.
 
 Contributions, bug reports and additional translations are welcome. Keep UI language separate from hardware identifiers and keyboard geometry, preserve the original protocol and license, and test changes before submitting a pull request. Never attach personal macro contents or unredacted keyboard backups to issues.
 
@@ -197,7 +196,7 @@ Contributions, bug reports and additional translations are welcome. Keep UI lang
 
 - **Original author:** [aldoboomer](https://github.com/aldoboomer) — original application, protocol research and hardware support.
 - **Upstream repository:** [aldoboomer/redragon-yama-control](https://github.com/aldoboomer/redragon-yama-control).
-- **Fork maintainer:** [JSekellick](https://github.com/JSekellick) — bilingual interface development and planned US ANSI and portable application improvements.
+- **Fork maintainer:** [JSekellick](https://github.com/JSekellick) — bilingual interface development and US ANSI and portable application improvements.
 - **OpenRGB:** credited by the original project for EVision effect parameter information.
 
 Distributed under the original [MIT license](LICENSE). The original copyright notice must be preserved in redistributed copies.

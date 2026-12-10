@@ -1,165 +1,77 @@
-# Redragon Yama (K550RGB-1): control en español
+# YamaControl v1.0.0
 
-Programa libre para controlar las luces y las macros del teclado **Redragon K550RGB-1 (Yama)**
-en Windows. Reemplaza al programa oficial de Redragon y corrige sus fallas.
+[English](README.md) | **Español**
 
-> **Distribución del teclado: Español Latinoamérica (ISO).**
-> El programa dibuja y corrige el teclado **en español latinoamericano**: con **Ñ**, la tecla
-> **`< >`** junto al Shift izquierdo y la tecla **`}`** junto al Enter. El programa oficial
-> solo muestra el teclado en inglés (US) y no deja iluminar esas teclas.
+Utilidad libre y no oficial para Windows que permite configurar la iluminación RGB y las macros del teclado **Redragon K550RGB-1 (Yama)**.
 
-![Pestaña de iluminación](docs/iluminacion.png)
+## Créditos y estado
 
-## Qué corrige
+Esta es una bifurcación de [aldoboomer/redragon-yama-control](https://github.com/aldoboomer/redragon-yama-control), mantenida por [JSekellick](https://github.com/JSekellick). El autor original, aldoboomer, desarrolló la aplicación y descifró el protocolo del teclado. Se conserva el copyright y la [licencia MIT](LICENSE) originales. OpenRGB aportó información sobre los efectos EVision según el proyecto original. No existe afiliación ni respaldo de Redragon.
 
-| Problema del programa oficial | Causa | Con este programa |
-|---|---|---|
-| El **rojo y el verde salen cambiados** | El teclado espera el color en orden verde-rojo-azul y el programa lo manda como rojo-verde-azul | Los colores salen como los eliges |
-| Solo muestra el **teclado en inglés (US)** | Su imagen y su configuración son de un teclado ANSI | Teclado **español latinoamericano (ISO)**: Ñ, `< >` y `}` se ven y se pueden iluminar |
-| **No deja asignar macros a G1–G12** | En su configuración las teclas G vienen desactivadas | Cualquier macro en cualquier G, por perfil (P1, P2, P3) |
+La versión 1.0.0 incorpora una interfaz bilingüe, distribuciones ANSI e ISO, configuración inicial, protección de datos y un ejecutable portátil. Las 44 pruebas automatizadas pasaron en el entorno de desarrollo de Windows. Falta comprobar el paquete en otro equipo sin Python instalado.
 
-Además agrega:
-- Macros generadas desde un texto, que respetan tu distribución de Windows: ñ, tildes y la @ con AltGr.
-- Corrección de teclas en medio de una macro larga.
-- Pintura por grupos, rectángulo y degradado.
-- Diseños guardados, deshacer y rehacer.
-- Vista previa animada de los efectos.
-- Respaldo completo de la memoria del teclado.
+## Inicio rápido — Windows x64 portátil
 
-## Requisitos
+1. Abra [GitHub Releases](https://github.com/JSekellick/redragon-yama-control/releases) y seleccione una versión disponible.
+2. Descargue el ZIP portátil y extráigalo en una carpeta con permisos de escritura.
+3. Cierre completamente el software oficial de Redragon, incluido el icono de la bandeja del sistema.
+4. Conecte el teclado y ejecute `YamaControl.exe`.
+5. Seleccione el idioma y la distribución física del teclado en el primer inicio. Conserve la copia de seguridad inicial.
 
-- **Windows 10 u 11.**
-- **Python 3.10 o superior.** Descárgalo de [python.org](https://www.python.org/downloads/).
-  Durante la instalación **marca la casilla «Add python.exe to PATH»**.
-- El teclado **Redragon K550RGB-1 (Yama)** conectado por USB. En Windows aparece como
-  «RGB Keyboard», con identificador USB `320F:5000`.
+No se requiere instalar Python para ejecutar el paquete portátil. El ejecutable no está firmado; Windows puede mostrar una advertencia. Compruebe la procedencia y la suma SHA-256 publicada antes de ejecutarlo. No desactive las protecciones del sistema.
 
-## Cómo instalarlo y abrirlo
+La carpeta `Data`, junto al ejecutable, contiene los ajustes, diseños y copias de seguridad. Para trasladar la aplicación conservando sus datos, copie toda la carpeta. No comparta los datos personales.
 
-1. Descarga el programa. Elige una de estas formas:
-   - **Sin git:** en esta página, botón verde **Code → Download ZIP**, y descomprímelo
-     donde quieras (por ejemplo en `Documentos`).
-   - **Con git:**
-     ```bash
-     git clone https://github.com/aldoboomer/redragon-yama-control.git
-     ```
-2. **Cierra el programa de Redragon** si está abierto, también desde el área de notificaciones
-   junto al reloj. Los dos hablan con el teclado y se pisan. Si ya no lo vas a usar, puedes desinstalarlo.
-3. Abre la carpeta y haz **doble clic en `Yama.bat`**.
-   - La primera vez aparece una ventana negra unos segundos mientras instala lo necesario
-     (la librería `hidapi`, en una carpeta `.venv` dentro de la misma carpeta, sin tocar el resto del PC).
-   - Las siguientes veces abre directamente.
+## Funciones
 
-Si prefieres usar la consola:
+- Interfaz en inglés y español, con selección independiente de la distribución física.
+- Visualización ISO latinoamericana y ANSI estadounidense. Se verificaron 22 posiciones LED en ANSI (dos sin LED); las restantes se deducen del mapa original.
+- Programación de G1–G12 por perfil P1, P2 y P3, con 3072 bytes de memoria compartida para macros.
+- Grabación, edición y generación de macros desde texto según la distribución activa de Windows.
+- 19 efectos de iluminación, colores por tecla, pincel, rectángulo, grupos, degradados, deshacer y rehacer.
+- Diseños guardados, vista previa animada y copia de iluminación entre perfiles.
+- Copia de seguridad y restauración de la configuración del teclado.
 
-```bash
-python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements.txt
-.venv\Scripts\python -m yama
-```
+## Uso
 
-Todo queda guardado **en el teclado**, así que el programa no necesita quedar abierto ni arrancar con Windows.
-
-## Cómo se usa
-
-Arriba eliges el **perfil (P1, P2, P3)** que vas a editar. Las luces y las teclas G se configuran
-por perfil, y en el teclado se cambia de perfil con las teclas P1–P3.
+Seleccione el perfil que desee modificar. Los cambios de idioma y distribución se guardan entre sesiones; no modifican la distribución de entrada de Windows.
 
 ### Iluminación
 
-- **Efecto**: fijo, respiración, olas, arcoíris, reactivos al pulsar, estrellas, etc. Cada efecto
-  deja activos solo los controles que usa: velocidad, dirección, color o multicolor.
-- **Personalizado** = un color por tecla:
-  - Pinta con clic o arrastrando (*Pincel*), o una zona entera con *Rectángulo*.
-  - Los botones de grupo pintan WASD, flechas, letras, números, F1–F12, numérico, navegación o especiales.
-  - **Degradado** del color del pincel a un segundo color, horizontal o vertical.
-  - Código hex, colores recientes y **clic derecho** en una tecla para tomar su color.
-  - **Deshacer / Rehacer**: Ctrl+Z / Ctrl+Y.
-- **Diseños**: guarda tus diseños con nombre y cárgalos después. **Copiar perfil** pasa la
-  iluminación a otro perfil.
-- **Vista previa animada**: muestra en pantalla cómo se mueve el efecto, de forma aproximada.
-- Nada llega al teclado hasta que presionas **Aplicar al teclado**.
+Seleccione un efecto. Los controles de velocidad, dirección, color y multicolor dependen del efecto seleccionado. La dirección está disponible para ola corta, ola larga, rueda de color y arcoíris vertical. En modo personalizado, pinte las teclas con el pincel o rectángulo, use los grupos o aplique degradados. El clic derecho permite tomar el color de una tecla. Ctrl+Z y Ctrl+Y deshacen y rehacen cambios. Seleccione aplicar al teclado para guardar los cambios. Los colores personalizados son estáticos; las animaciones personalizadas no están implementadas.
 
-El modo Personalizado del teclado es estático. El firmware no permite animar colores
-distintos por tecla: los efectos animados usan un solo color o el arcoíris.
+### Macros G1–G12
 
-### Macros en G1–G12
+Cree una macro, grabe pulsaciones o introduzca texto, edite los eventos y seleccione la macro en la tecla G correspondiente. Guarde las macros en el teclado. La opción de fábrica conserva el comportamiento original de la tecla Rec. La configuración guardada funciona sin mantener abierta la aplicación. La reasignación de teclas normales todavía no está implementada.
 
-![Pestaña de macros](docs/macros.png)
+### Copias de seguridad
 
-1. **Nueva** crea una macro. Ponle un nombre.
-2. Llénala con **● Grabar** (tecleas la secuencia y luego **■ Detener**) o con **Escribir texto…**.
-3. Para corregir, haz doble clic en la *Tecla* equivocada y presiona la correcta. **Borrar tecla**
-   quita una pulsación completa. Lo que grabes o escribas se inserta después del evento seleccionado.
-4. En el panel derecho elige qué **G** la ejecuta y presiona **Guardar macros en el teclado**.
+En el primer inicio correcto con el teclado conectado se intenta crear `Data/respaldo-inicial.json` (modo portátil) o `%APPDATA%/yama-control/respaldo-inicial.json` (desde código fuente), si no existe. Puede guardar otras copias desde la pestaña de respaldo. Restaurar reemplaza la configuración almacenada; no desconecte el teclado durante la escritura.
 
-- **De fábrica** deja la G como viene: reproduce lo que grabes directamente en el teclado con su tecla **Rec**.
-- El teclado tiene **3.072 bytes** para todas las macros juntas, unas 350 pulsaciones simples.
-  Abajo de la lista ves cuánto llevas usado.
+## Ejecutar desde el código fuente
 
-### Respaldo
+Se ha utilizado Windows 11 y Python 3.12 en el desarrollo. Desde la raíz del repositorio:
 
-La primera vez que abres el programa se guarda un respaldo automático de todo lo que tenía el
-teclado en `%APPDATA%\yama-control\respaldo-inicial.json`. Desde la pestaña **Respaldo** puedes
-guardar otros y restaurarlos.
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m yama
+```
 
-## Si tu Yama no es latinoamericano
+Para las pruebas:
 
-- **Español de España (ISO):** funciona igual, porque las teclas están en las mismas posiciones.
-  Solo cambian algunas etiquetas en pantalla, por ejemplo `Ç`.
-- **Inglés (US, ANSI):** las luces y las macros funcionan, pero el dibujo no coincide del todo.
-  Faltaría la tecla `< >` y el Enter tiene otra forma.
-- **Macros de texto:** siempre usan la distribución que tengas activa en Windows, así que
-  funcionan con cualquiera.
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
 
-Si quieres agregar otra distribución, abre un *issue*. Las posiciones están en
-[`yama/layout.py`](yama/layout.py).
+## Compatibilidad y advertencias
 
-## Problemas comunes
-
-**La rueda de volumen no hace nada.** La rueda no depende de este programa: el teclado manda
-las teclas estándar de subir y bajar volumen. Si Windows no reacciona, casi siempre hay otro
-programa capturando las teclas de volumen:
-
-- **Voicemeeter**: en *Menu → Shortcut Key (Hook)* desmarca **Hook Volume Keys**. Con esa
-  opción activa, la rueda mueve el nivel de Voicemeeter en vez del volumen de Windows.
-- **Discord** u otros programas con atajos globales: prueba cerrándolos.
-
-Para confirmarlo, cierra esos programas y gira la rueda: debería aparecer el indicador de
-volumen de Windows.
-
-**«No encontré el Redragon Yama».** Revisa que el teclado esté conectado y que el programa de
-Redragon esté cerrado, también desde el área de notificaciones junto al reloj.
-
-## Advertencias
-
-- **Probado solo con el Redragon K550RGB-1 (Yama).** Otros teclados de distintas marcas usan el
-  mismo identificador USB `320F:5000`, pero pueden tener otra disposición interna. Con ellos el
-  programa podría asignar mal las teclas G. Si lo pruebas con otro modelo, **guarda un respaldo antes**.
-- El teclado guarda los colores en una memoria permanente que soporta una cantidad limitada de
-  grabaciones, normalmente miles. Usarlo normalmente, incluso aplicando decenas de veces al día,
-  no es un problema. Por la misma razón el programa no anima colores por tecla desde el PC.
-- Proyecto independiente, **sin relación con Redragon**. Se usa bajo tu propio riesgo (ver [licencia](LICENSE)).
-
-## Cómo funciona (protocolo)
-
-Descifrado desde el ejecutable oficial (`Redragon K550RGB-1 Keyboard.exe`, 2022) y verificado en
-el teclado. El detalle está en [`yama/device.py`](yama/device.py) y [`yama/macros.py`](yama/macros.py).
-
-- USB `320F:5000`, colección HID vendor `0xFF1C/0x92`, paquetes de 64 bytes con report id `0x04`
-  y checksum de 16 bits en los bytes 1–2.
-- Comandos: `01` inicio, `02` fin, `03` capacidades, `05/06` leer o escribir la iluminación
-  (bloques de `0x2A` por perfil), `07/08` mapa de teclas (`0x200` por perfil), `09/0A` macros,
-  `10/11` colores por tecla (`0x200` por perfil, en orden **G, R, B**).
-- Espacio para macros: byte 11 de las capacidades × 128. En el Yama son 3.072 bytes.
-- Una tecla G con macro se guarda como `05 01 <índice>`. La de fábrica es `06 cc cc`, con `cc = 0x11 + n`.
-- Los eventos de macro necesitan al menos 10 ms de espera. Con 0 ms el teclado se salta el evento.
-
-Es la familia de chip que [OpenRGB](https://openrgb.org) llama «EVision». De su tabla sale qué
-parámetros usa cada efecto.
+- El modelo previsto es K550RGB-1, USB `320F:5000`. Otros teclados pueden compartir ese identificador sin ser compatibles.
+- Guarde una copia de seguridad antes de escribir cambios. La memoria no volátil tiene una vida útil de escritura limitada; evite escrituras repetitivas innecesarias.
+- Las macros y copias pueden contener contraseñas o datos privados legibles. No publique esos archivos ni use macros para almacenar contraseñas de forma segura.
+- El software se proporciona tal cual, sin garantía, conforme a la licencia MIT.
+- Si no se detecta el teclado, compruebe la conexión USB y cierre el software oficial. Si la rueda de volumen no funciona, revise otras aplicaciones que intercepten las teclas multimedia.
 
 ## Desarrollo
 
-```bash
-.venv\Scripts\python -m unittest
-```
+Consulte el [README en inglés](README.md) para los detalles del protocolo y la información técnica, [CHANGELOG.md](CHANGELOG.md) para los cambios y [ROADMAP.md](ROADMAP.md) para los planes futuros. Se agradecen informes de errores y contribuciones; no adjunte macros o copias de seguridad privadas.
